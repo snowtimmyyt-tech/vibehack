@@ -15,9 +15,10 @@ import java.util.Map;
 /** Connects the Baritone module in the mod menu, and the /vh command, to Baritone. */
 final class BaritoneModule {
     static final String ID = "baritone.main";
+    static BaritoneBridge bridge;
 
     static void install(VibeClient vc) {
-        BaritoneBridge bridge = new BaritoneBridge(BaritoneModule.class.getClassLoader());
+        bridge = new BaritoneBridge(BaritoneModule.class.getClassLoader());
         Module module = vc.find(ID);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null || mc.world == null) return;

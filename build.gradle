@@ -25,6 +25,7 @@ loom {
     runs {
         client {
             if (project.hasProperty('selftest')) vmArg '-Dvibeclient.selftest=true'
+            if (project.hasProperty('baritonetest')) vmArg '-Dvibehack.baritonetest=true'
         }
     }
 }
