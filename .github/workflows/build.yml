@@ -1,28 +1,7 @@
-name: Build VIBECLIENT exe
+name: VIBEHACK build and test
 on: [push, workflow_dispatch]
 jobs:
-  launcher:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - working-directory: launcher
-        run: |
-          npm ci
-          npx tauri build --no-bundle
-      - name: Test mod manager (includes a real Modrinth install)
-        working-directory: launcher/src-tauri
-        run: cargo test --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: launcher
-          path: launcher/src-tauri/target/release/vibeclient-launcher.exe
   mod:
-    strategy:
-      fail-fast: false
-      matrix:
-        mc: ['1.20', '1.20.1', '1.20.2', '1.20.3', '1.20.4', '1.20.5', '1.20.6', '1.21', '1.21.1', '1.21.2', '1.21.3', '1.21.4', '1.21.5', '1.21.6', '1.21.7', '1.21.8', '1.21.9', '1.21.10', '1.21.11']
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -30,112 +9,29 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
-      - run: python3 versions/apply.py ${{ matrix.mc }}
       - name: Build mod
-        # Maven Central sometimes rate-limits 19 parallel jobs; one delayed retry clears it.
-        run: sh ./gradlew build --no-daemon || { sleep 120; sh ./gradlew build --no-daemon; }
+        run: sh ./gradlew build --no-daemon
       - name: Core tests
         run: |
           jar=$(find ~/.gradle/caches -name 'gson-2.10*.jar' ! -name '*sources*' | head -1)
           test -n "$jar"
           sh test.sh "$jar"
-      - name: Test every module in Minecraft ${{ matrix.mc }}
+      - name: In-game tests (Minecraft 1.21.1)
         env:
           LIBGL_ALWAYS_SOFTWARE: 'true'
         run: |
-          mkdir -p run
+          mkdir -p run run/mods
+          curl -fsSLo run/mods/baritone-api-fabric-1.11.2.jar https://github.com/cabaletta/baritone/releases/download/v1.11.2/baritone-api-fabric-1.11.2.jar
+          echo "4e9280be5ad5d1901026c4cca7cbdb76ccfedaea093f4d81625dbc36612cbc5c  run/mods/baritone-api-fabric-1.11.2.jar" | sha256sum -c
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:2\nguiScale:2\ntutorialStep:none\n' > run/options.txt
-          xvfb-run -a -s '-screen 0 1280x720x24' sh ./gradlew runClient -Pselftest --no-daemon
-      - name: Print screenshots
-        if: matrix.mc == '1.21.1'
+          set -o pipefail
+          xvfb-run -a -s '-screen 0 1280x720x24' sh ./gradlew runClient -Pselftest -Pbaritonetest --no-daemon 2>&1 | tee game.log
+      - name: Surface failures
+        if: failure()
         run: |
-          sudo apt-get install -y imagemagick >/dev/null
-          for f in run/screenshots/02*.png; do
-            echo "SHOT $(basename "$f" .png) $(convert "$f" -resize 854x -quality 72 jpg:- | base64 -w0)"
-          done
-      - name: Collect jars
-        run: |
-          mkdir out
-          cp build/libs/vibeclient-*.jar out/
-          v=$(grep '^fabric_version=' gradle.properties | cut -d= -f2)
-          curl -fsSLo out/fabric-api.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$v/fabric-api-$v.jar"
-          curl -fsSLo out/profile.json "https://meta.fabricmc.net/v2/versions/loader/${{ matrix.mc }}/0.17.3/profile/json"
+          [ -f game.log ] && grep -E 'SELFTEST\] FAIL|Exception|Caused by' game.log | head -9 | while read -r l; do echo "::error::$l"; done || true
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
-          name: mod-${{ matrix.mc }}
-          path: out
-  build:
-    needs: [launcher, mod]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: launcher, path: installer/payload }
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'mod-*', path: dl }
-      - name: Build installer
-        run: |
-          sudo apt-get update && sudo apt-get install -y nsis
-          for v in 1.20 1.20.1 1.20.2 1.20.3 1.20.4 1.20.5 1.20.6 1.21 1.21.1 1.21.2 1.21.3 1.21.4 1.21.5 1.21.6 1.21.7 1.21.8 1.21.9 1.21.10 1.21.11; do
-            mkdir -p "installer/payload/mods-$v"
-            cp dl/mod-$v/*.jar "installer/payload/mods-$v/"
-            cp "dl/mod-$v/profile.json" "installer/payload/fabric-loader-0.17.3-$v.json"
-          done
-          cd installer && makensis installer.nsi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: VIBECLIENT-Setup
-          path: installer/VIBECLIENT-Setup.exe
-  verify:
-    needs: build
-    runs-on: windows-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { name: VIBECLIENT-Setup }
-      - name: Run installer on Windows
-        shell: powershell
-        run: |
-          $mc = "$env:APPDATA\.minecraft"
-          New-Item -ItemType Directory -Force $mc | Out-Null
-          '{"profiles":{"mine":{"name":"existing","type":"custom","lastVersionId":"1.20.1"}},"version":3}' | Set-Content "$mc\launcher_profiles.json"
-          $p = Start-Process .\VIBECLIENT-Setup.exe -ArgumentList '/S' -PassThru
-          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'installer hung' }
-          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
-          $j = Get-Content "$mc\launcher_profiles.json" -Raw | ConvertFrom-Json
-          if ($j.profiles.mine.name -ne 'existing') { throw 'existing profile was damaged' }
-          $root = "$env:APPDATA\.vibeclient"
-          foreach ($v in '1.20','1.20.1','1.20.2','1.20.3','1.20.4','1.20.5','1.20.6','1.21','1.21.1','1.21.2','1.21.3','1.21.4','1.21.5','1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11') {
-            $key = if ($v -eq '1.21.1') { 'vibeclient' } else { "vibeclient-$v" }
-            $dir = if ($v -eq '1.21.1') { $root } else { "$root\versions\$v" }
-            $pr = $j.profiles.$key
-            if ($pr.lastVersionId -ne "fabric-loader-0.17.3-$v") { throw "profile for $v not added" }
-            if ($pr.gameDir -ne $dir) { throw "wrong game folder for $v" }
-            foreach ($f in "$dir\mods\vibeclient-*.jar", "$dir\mods\fabric-api.jar", "$mc\versions\fabric-loader-0.17.3-$v\fabric-loader-0.17.3-$v.json") {
-              if (-not (Test-Path $f)) { throw "missing $f" }
-            }
-          }
-          foreach ($f in "$root\vibeclient-launcher.exe", "$([Environment]::GetFolderPath('Desktop'))\VIBECLIENT.lnk") {
-            if (-not (Test-Path $f)) { throw "missing $f" }
-          }
-          $app = Start-Process "$root\vibeclient-launcher.exe" -PassThru
-          Start-Sleep 10
-          if ($app.HasExited) { throw "launcher app closed on startup ($($app.ExitCode))" }
-          $app.Kill()
-          'Installer and launcher app work'
-  release:
-    needs: verify
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: VIBECLIENT-Setup }
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          R: ${{ github.repository }}
-        run: |
-          gh release upload v0.1.0 VIBECLIENT-Setup.exe --clobber -R "$R"
-          grep '^mod_version=' gradle.properties | cut -d= -f2 > version.txt
-          gh release upload v0.1.0 version.txt --clobber -R "$R"
+          name: vibehack-1.21.1
+          path: build/libs/*.jar

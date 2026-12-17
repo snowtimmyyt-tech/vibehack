@@ -89,6 +89,28 @@ final class SelfTest {
 
     private FeatureConfig cfg(String id) { return vc.config.get(vc.find(id)); }
 
+    private final double[] start = new double[3];
+
+    /** Real Baritone must be installed (CI downloads it): the player has to actually walk to the goal. */
+    private void baritone(MinecraftClient mc) {
+        steps.add(() -> {
+            check(BaritoneModule.bridge.available(), "real Baritone is loaded");
+            cfg(BaritoneModule.ID).enabled = true;
+            mc.setScreen(null);
+            start[0] = Math.floor(mc.player.getX()) + 0.5;
+            start[1] = mc.player.getBlockY();
+            start[2] = Math.floor(mc.player.getZ()) + 0.5;
+            var r = BaritoneModule.bridge.execute("goto " + (int) (start[0] + 6) + " " + (int) start[1] + " " + (int) start[2]);
+            check(r == dev.vibe.client.core.BaritoneBridge.Result.OK, "baritone accepts goto: " + r + " " + BaritoneModule.bridge.lastError());
+        });
+        for (int i = 0; i < 20; i++) steps.add(() -> {});
+        steps.add(() -> {
+            double d = Math.hypot(mc.player.getX() - (start[0] + 6), mc.player.getZ() - start[2]);
+            check(d < 2.5, "baritone walked the player to the goal (distance left " + d + ")");
+            BaritoneModule.bridge.execute("cancel");
+        });
+    }
+
     private void build(MinecraftClient mc) {
         steps.add(() -> {
             mc.setScreen(null);
@@ -228,6 +250,7 @@ final class SelfTest {
             check(Extras.CROSSHAIRS.size() == 5, "five crosshair shapes");
             cfg("visual.crosshairstudio").enabled = false;
         });
+        if (Boolean.getBoolean("vibehack.baritonetest")) baritone(mc);
         steps.add(() -> {
             for (Module m : vc.modules.all()) if (m.text() != null) vc.config.get(m).enabled = false;
             menu = new ModMenuScreen(vc.modules, vc.config);
@@ -302,7 +325,7 @@ final class SelfTest {
             click("profile:submit");
             check(vc.config.profile().equals("Tourney"), "a new profile can be created from the menu");
             try {
-                ConfigManager again = new ConfigManager(FabricLoader.getInstance().getConfigDir().resolve("vibeclient/features.json"));
+                ConfigManager again = new ConfigManager(FabricLoader.getInstance().getConfigDir().resolve("vibehack/features.json"));
                 again.restore();
                 check(again.profile().equals("Tourney"), "the active profile survives a restart");
             } catch (Exception e) { check(false, "restore: " + e); }
