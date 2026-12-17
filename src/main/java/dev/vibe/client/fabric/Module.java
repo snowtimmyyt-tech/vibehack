@@ -7,12 +7,12 @@ import net.minecraft.client.MinecraftClient;
 import java.util.List;
 import java.util.function.Function;
 
-/** One VIBECLIENT module. text is null for modules that don't draw a line of HUD text. */
+/** One VIBEHACK module. text is null for modules that don't draw a line of HUD text. */
 public record Module(String id, Category category, String name, String description,
                      double defaultX, double defaultY, boolean defaultOn, int defaultKey, boolean holdKey,
                      List<Option> options, Function<MinecraftClient, String> text) implements Feature {
     public enum Category {
-        PVP("PvP"), VISUAL("Visual"), HUD("HUD"), COSMETIC("Cosmetics"), MULTIPLAYER("Multiplayer"), CHAT("Chat"), CUSTOM("Customization");
+        PVP("PvP"), VISUAL("Visual"), HUD("HUD"), COSMETIC("Cosmetics"), MULTIPLAYER("Multiplayer"), CHAT("Chat"), CUSTOM("Customization"), BARITONE("Baritone");
         public final String label;
         Category(String label) { this.label = label; }
     }

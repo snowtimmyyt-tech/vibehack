@@ -139,8 +139,12 @@ final class Modules {
                 List.of(new Option("target", "Target FPS", 30, 240, 10, 60), new Option("min", "Lowest", 2, 16, 1, 6)), null);
         add(r, "qol.autotool", Category.CUSTOM, "Auto Tool", "Picks your best tool while mining. Singleplayer only", 0, 0, false, -1, false,
                 List.of(), null);
-        add(r, "custom.watermark", Category.CUSTOM, "Watermark", "Shows the VIBECLIENT name on screen", 0.82, 0.01, false, -1, false,
-                List.of(), mc -> "VIBECLIENT");
+        List<String> onOff = List.of("On", "Off");
+        add(r, BaritoneModule.ID, Category.BARITONE, "Baritone", "Pathfinding. Turn on, then type /vh goto <x> <y> <z>. /vh stop to stop", 0, 0, false, -1, false,
+                List.of(Option.choice("break", "Break blocks", onOff), Option.choice("place", "Place blocks", onOff),
+                        Option.choice("sprint", "Sprint", onOff), Option.choice("parkour", "Parkour", List.of("Off", "On"))), null);
+        add(r, "custom.watermark", Category.CUSTOM, "Watermark", "Shows the VIBEHACK name on screen", 0.82, 0.01, false, -1, false,
+                List.of(), mc -> "VIBEHACK");
     }
 
     private static final long START = System.currentTimeMillis();

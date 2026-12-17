@@ -3,7 +3,7 @@ plugins {
 }
 version = project.mod_version
 group = 'dev.vibe'
-base { archivesName = 'vibeclient' }
+base { archivesName = 'vibehack' }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"

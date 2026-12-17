@@ -65,7 +65,7 @@ if ver >= (1, 21, 9):
     sub(main, 'sender.getId()', 'sender.id()')
     sub(main, 'InputUtil.isKeyPressed(mc.getWindow().getHandle(), c.key)', 'InputUtil.isKeyPressed(mc.getWindow(), c.key)')
     ident = 'net.minecraft.util.Identifier.of("vibeclient", "main")'
-    sub(main, 'GLFW.GLFW_KEY_RIGHT_SHIFT, "VIBECLIENT"));', f'GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.create({ident})));')
+    sub(main, 'GLFW.GLFW_KEY_RIGHT_SHIFT, "VIBEHACK"));', f'GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.create({ident})));')
     e = F + 'Effects.java'
     sub(e, 'world.isClient &&', 'world.isClient() &&')
     sub(e, 'e.getWorld() != mc.world', 'e.getEntityWorld() != mc.world')

@@ -23,7 +23,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public final class VibeClient implements ClientModInitializer {
-    private static final Logger LOG = LoggerFactory.getLogger("VIBECLIENT");
+    private static final Logger LOG = LoggerFactory.getLogger("VIBEHACK");
     final FeatureRegistry<Module> modules = new FeatureRegistry<>();
     final ConfigManager config = new ConfigManager(
             FabricLoader.getInstance().getConfigDir().resolve("vibeclient/features.json"));
@@ -44,10 +44,11 @@ public final class VibeClient implements ClientModInitializer {
         }
 
         effects = new Effects(this);
+        BaritoneModule.install(this);
         ClientTickEvents.END_CLIENT_TICK.register(effects::tick);
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "Open VIBECLIENT mod menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "VIBECLIENT"));
+                "Open VIBEHACK mod menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "VIBEHACK"));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menu.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new ModMenuScreen(modules, config));
             if (mc.currentScreen instanceof ChatScreen) ChatState.unread = 0;
