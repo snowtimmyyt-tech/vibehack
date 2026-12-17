@@ -340,7 +340,7 @@ final class SelfTest {
         steps.add(() -> {
             mc.setScreen(null);
             try {
-                ConfigManager fresh = new ConfigManager(FabricLoader.getInstance().getConfigDir().resolve("vibeclient/features.json"));
+                ConfigManager fresh = new ConfigManager(FabricLoader.getInstance().getConfigDir().resolve("vibehack/features.json"));
                 fresh.load();
                 FeatureConfig c = fresh.get(vc.find("hud.fps"));
                 check(c.key == GLFW.GLFW_KEY_J && c.color == 0xFF38BDF8, "keybind and color persist to disk");

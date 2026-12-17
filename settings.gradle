@@ -5,4 +5,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = 'vibeclient'
+rootProject.name = 'vibehack'

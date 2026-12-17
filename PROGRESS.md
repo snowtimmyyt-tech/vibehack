@@ -13,15 +13,24 @@
 - [ ] Manual test with Baritone 1.11.2 actually installed
 
 ## Deliberate notes
-- Mod ID and config path stay `vibeclient` so existing settings and profiles carry over. Don't install both jars in one instance.
+- Mod ID is `vibehack` and settings live in `config/vibehack/`, separate from VIBECLIENT. Settings are not migrated. Still use separate instances: both mods contain the same classes and default keybind.
 - The CI workflow was replaced with a 1.21.1-only build + self-test. The original 19-version workflow is in the baseline history's source repo.
 - Launcher and installer are untouched: they still say VIBECLIENT and point at `.vibeclient`. Rebranding them needs new install paths so they don't overwrite a VIBECLIENT install.
 - Baritone's own `#` chat commands work independently of the menu toggle.
 - `versions/apply.py` was updated for the renamed string but not re-run for other versions.
 
-## Next
-- Phase 2: import Meteor v0.5.8 infrastructure (events, settings adapter) + GPL-3.0 license, with one simple module end to end
-- Phase 3: port modules group by group, building and testing after each
-- Phase 4: typed settings UI, HUD Studio integration, profiles
-- Phase 5: launcher/installer rebrand
-- Phase 6: additional Minecraft versions
+## Roadmap
+A phase is done only when its "done when" has actually been observed.
+
+| Phase | Scope | Done when | Status |
+|---|---|---|---|
+| 1. Inspect | VIBECLIENT, Meteor, Baritone, licenses | Report in `docs/COMPATIBILITY.md` | Done |
+| 2. Separate project | Own repo, mod ID, config folder, CI | 1.21.1 builds and the existing in-game self-test passes | Code written, never compiled |
+| 3. Shared systems | Glass GUI polish, keybind manager, diagnostics, own launcher/installer identity and install path | Launcher installs next to VIBECLIENT without touching it | Not started |
+| 4. Meteor | GPL-3.0 license, event bus + settings adapter, then one module end to end, then render/world info, movement, combat in groups | Each group builds and has in-game tests; conflicts in the report resolved | Not started |
+| 5. Baritone | Test against the real 1.11.2 jar, expand settings and controls | CI pathfinds the player to a target in a test world | Bridge written, unit tested against stand-ins only |
+| 6. Module GUI and HUD | Typed settings widgets, animated toggles for new modules, Meteor info in HUD Studio | Every module is searchable and configurable, persists per profile | Not started |
+| 7. Versions | 1.21.11 next, then others where both upstreams exist | Each version has its own green build and self-test | Not started |
+| 8. Release | Docs, third-party notices, source offer, installer | Clean install works; GPL/LGPL checklist complete | Not started |
+
+Largest risks: Meteor's ~190 mixin files, and its typed settings needing new GUI widgets. Phase 4 will take many sessions.

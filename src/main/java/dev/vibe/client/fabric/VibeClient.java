@@ -26,7 +26,7 @@ public final class VibeClient implements ClientModInitializer {
     private static final Logger LOG = LoggerFactory.getLogger("VIBEHACK");
     final FeatureRegistry<Module> modules = new FeatureRegistry<>();
     final ConfigManager config = new ConfigManager(
-            FabricLoader.getInstance().getConfigDir().resolve("vibeclient/features.json"));
+            FabricLoader.getInstance().getConfigDir().resolve("vibehack/features.json"));
     private final Set<String> heldLastTick = new HashSet<>();
     int mentionAlerts = 0;
     Effects effects;
