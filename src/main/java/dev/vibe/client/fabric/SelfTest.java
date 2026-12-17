@@ -93,10 +93,13 @@ final class SelfTest {
 
     /** Real Baritone must be installed (CI downloads it): the player has to actually walk to the goal. */
     private void baritone(MinecraftClient mc) {
+        for (int i = 0; i < 10; i++) steps.add(() -> { mc.player.getAbilities().flying = false; });
         steps.add(() -> {
+            System.out.println("[SELFTEST] baritone start: onGround=" + mc.player.isOnGround() + " pos=" + mc.player.getBlockPos().toShortString());
             check(BaritoneModule.bridge.available(), "real Baritone is loaded");
             cfg(BaritoneModule.ID).enabled = true;
             mc.setScreen(null);
+            mc.player.getAbilities().flying = false;
             start[0] = Math.floor(mc.player.getX()) + 0.5;
             start[1] = mc.player.getBlockY();
             start[2] = Math.floor(mc.player.getZ()) + 0.5;
@@ -106,6 +109,7 @@ final class SelfTest {
         for (int i = 0; i < 20; i++) steps.add(() -> {});
         steps.add(() -> {
             double d = Math.hypot(mc.player.getX() - (start[0] + 6), mc.player.getZ() - start[2]);
+            System.out.println("[SELFTEST] baritone end: onGround=" + mc.player.isOnGround() + " pos=" + mc.player.getBlockPos().toShortString());
             check(d < 2.5, "baritone walked the player to the goal (distance left " + d + ")");
             BaritoneModule.bridge.execute("cancel");
         });

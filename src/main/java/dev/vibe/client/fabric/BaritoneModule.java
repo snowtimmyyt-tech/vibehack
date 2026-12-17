@@ -24,7 +24,7 @@ final class BaritoneModule {
             if (mc.player == null || mc.world == null) return;
             FeatureConfig c = vc.config.get(module);
             Map<String, Boolean> options = new HashMap<>();
-            for (String key : BaritoneBridge.SETTINGS.keySet()) options.put(key, module.option(c, key) == 0);
+            for (String key : BaritoneBridge.SETTINGS.keySet()) options.put(key, key.equals("parkour") ? module.option(c, key) == 1 : module.option(c, key) == 0);
             bridge.sync(c.enabled, options);
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
