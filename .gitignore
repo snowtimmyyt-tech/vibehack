@@ -1,0 +1,9 @@
+.gradle/
+build/
+run/
+installer/payload/
+installer/*.exe
+launcher/node_modules/
+launcher/dist/
+launcher/src-tauri/target/
+launcher/src-tauri/gen/

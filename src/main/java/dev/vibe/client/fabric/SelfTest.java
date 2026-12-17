@@ -1,0 +1,293 @@
+package dev.vibe.client.fabric;
+
+import dev.vibe.client.core.ConfigManager;
+import dev.vibe.client.core.FeatureConfig;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.resource.DataConfiguration;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
+import net.minecraft.world.gen.GeneratorOptions;
+import net.minecraft.world.gen.WorldPresets;
+import net.minecraft.world.level.LevelInfo;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** In-game test run by CI with -Dvibeclient.selftest=true. Does nothing in normal play. */
+final class SelfTest {
+    private final VibeClient vc;
+    private final List<Runnable> steps = new ArrayList<>();
+    private int ticks, step, wait = 100, failures;
+    private boolean started, built;
+    private ModMenuScreen menu;
+
+    private SelfTest(VibeClient vc) { this.vc = vc; }
+
+    static void install(VibeClient vc) {
+        SelfTest t = new SelfTest(vc);
+        ClientTickEvents.END_CLIENT_TICK.register(t::tick);
+    }
+
+    private void check(boolean ok, String name) {
+        if (!ok) failures++;
+        System.out.println("[SELFTEST] " + (ok ? "PASS " : "FAIL ") + name);
+    }
+
+    private void tick(MinecraftClient mc) {
+        if (++ticks > 20 * 600) { System.out.println("[SELFTEST] FAIL timed out at step " + step); Runtime.getRuntime().halt(3); }
+        if (mc.getOverlay() != null) return;
+        if (!started) {
+            if (--wait > 0) return;
+            started = true;
+            System.out.println("[SELFTEST] creating world");
+            mc.createIntegratedServerLoader().createAndStart("vibetest",
+                    new LevelInfo("vibetest", GameMode.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), DataConfiguration.SAFE_MODE),
+                    new GeneratorOptions(1L, false, false), WorldPresets::createDemoOptions, mc.currentScreen);
+            wait = 200;
+            return;
+        }
+        if (mc.player == null || mc.world == null) return;
+        if (--wait > 0) return;
+        if (!built) { built = true; build(mc); }
+        if (step < steps.size()) {
+            wait = 15;
+            try { steps.get(step).run(); } catch (Throwable e) { e.printStackTrace(); check(false, "step " + step + " threw " + e); }
+            step++;
+        } else {
+            System.out.println("[SELFTEST] DONE failures=" + failures);
+            Runtime.getRuntime().halt(failures == 0 ? 0 : 1);
+        }
+    }
+
+    private void shot(MinecraftClient mc, String name) {
+        ScreenshotRecorder.saveScreenshot(FabricLoader.getInstance().getGameDir().toFile(), name + ".png", mc.getFramebuffer(), t -> {});
+    }
+
+    private void click(String id) {
+        int[] p = menu.centerOf(id);
+        check(p != null && menu.mouseClicked(p[0], p[1], 0), "click " + id);
+    }
+
+    private void command(MinecraftClient mc, String cmd) {
+        var server = mc.getServer();
+        server.execute(() -> {
+            try { server.getCommandManager().getDispatcher().execute(cmd, server.getCommandSource()); }
+            catch (Exception e) { e.printStackTrace(); }
+        });
+    }
+
+    private net.minecraft.entity.passive.PigEntity pig(MinecraftClient mc) {
+        for (var e : mc.world.getEntities())
+            if (e instanceof net.minecraft.entity.passive.PigEntity p && p.isAlive() && p.squaredDistanceTo(mc.player) < 9) return p;
+        return null;
+    }
+
+    private FeatureConfig cfg(String id) { return vc.config.get(vc.find(id)); }
+
+    private void build(MinecraftClient mc) {
+        steps.add(() -> {
+            mc.setScreen(null);
+            for (Module m : vc.modules.all()) {
+                if (m.text() == null) continue;
+                String s = m.text().apply(mc);
+                check(s != null, m.id() + " renders in a live world -> '" + s + "'");
+                vc.config.get(m).enabled = true;
+            }
+            cfg("visual.crosshair").enabled = true;
+        });
+        steps.add(() -> shot(mc, "01-all-hud-modules"));
+        steps.add(() -> {
+            try {
+                var fov = mc.gameRenderer.getClass().getDeclaredMethod("getFov", net.minecraft.client.render.Camera.class, float.class, boolean.class);
+                fov.setAccessible(true);
+                Zoom.set(1);
+                double normal = ((Number) fov.invoke(mc.gameRenderer, mc.gameRenderer.getCamera(), 1f, true)).doubleValue();
+                Zoom.set(4);
+                double zoomed = ((Number) fov.invoke(mc.gameRenderer, mc.gameRenderer.getCamera(), 1f, true)).doubleValue();
+                Zoom.set(1);
+                check(Math.abs(zoomed - normal / 4) < 0.01, "zoom changes the real camera fov: " + normal + " -> " + zoomed);
+            } catch (Exception e) { check(false, "zoom: " + e); }
+        });
+        steps.add(() -> {
+            int before = vc.mentionAlerts;
+            cfg("chat.mention").enabled = true;
+            vc.onChat("hey " + mc.getSession().getUsername() + " come here");
+            check(vc.mentionAlerts == before + 1, "mention alert fires on own name");
+            vc.onChat("nothing to see");
+            check(vc.mentionAlerts == before + 1, "mention alert stays quiet otherwise");
+            check(ChatState.unread >= 2, "unread counter counts messages");
+            cfg("chat.mention").enabled = false;
+            vc.onChat(mc.getSession().getUsername());
+            check(vc.mentionAlerts == before + 1, "disabled mention alert does nothing");
+        });
+        steps.add(() -> {
+            cfg("visual.blood").enabled = true;
+            cfg("visual.killfx").enabled = true;
+            command(mc, String.format(java.util.Locale.ROOT, "summon minecraft:pig %.2f %.2f %.2f {NoAI:1b,NoGravity:1b,Tags:[\"vibetest\"]}",
+                    mc.player.getX() + 1, mc.player.getY(), mc.player.getZ()));
+        });
+        steps.add(() -> {
+            var p = pig(mc);
+            check(p != null, "test pig spawned");
+            if (p != null) mc.interactionManager.attackEntity(mc.player, p);
+        });
+        steps.add(() -> {
+            check(vc.effects.bloodBursts > 0, "blood appears when a hit lands");
+            check(vc.effects.killBursts == 0, "no kill effect while it is alive");
+            command(mc, "kill @e[tag=vibetest]");
+        });
+        steps.add(() -> {
+            check(vc.effects.killBursts == 1, "kill effect fires once when it dies");
+            cfg("visual.blood").enabled = false;
+            cfg("visual.killfx").enabled = false;
+        });
+        steps.add(() -> {
+            long widgets = vc.modules.all().stream().filter(m -> m.text() != null).count();
+            check(widgets >= 30, "30+ HUD widgets: " + widgets);
+            check(new java.util.HashSet<>(Styles.names()).size() == 50, "50 visual styles");
+            check(new java.util.HashSet<>(Fx.cosmetics()).size() == 40, "40 cosmetics");
+            check(new java.util.HashSet<>(Fx.KILLS).size() == 20, "20 kill effects");
+            check(new java.util.HashSet<>(Sky.NAMES).size() == 20, "20 animated skies");
+            int ok = 0;
+            for (int i = 0; i < 20; i++) if (Fx.kill(mc, mc.player, i) > 0) ok++;
+            check(ok == 20, "all 20 kill effects spawn");
+            ok = 0;
+            for (int i = 0; i < 40; i++) if (Fx.cosmetic(mc, mc.player, i, 7) > 0) ok++;
+            check(ok == 40, "all 40 cosmetics spawn");
+            ok = 0;
+            for (int i = 0; i < 10; i++) if (Fx.aura(mc, mc.player, i, 3, 1) == 3) ok++;
+            check(ok == 10, "all 10 auras spawn");
+            ok = 0;
+            for (int i = 0; i < 20; i++) if (Sky.particles(mc, i) > 0 && Sky.color(i, 1000) != Sky.color(i, 4700)) ok++;
+            check(ok == 20, "all 20 skies animate");
+            cfg("visual.sky").enabled = true;
+            cfg("custom.style").enabled = true;
+            cfg("custom.style").options.put("style", 27.0);
+            Sky.hookCalls = 0;
+        });
+        steps.add(() -> {
+            if (Boolean.parseBoolean(System.getProperty("vibeclient.skyhook", "true")))
+                check(Sky.hookCalls > 0, "sky color hook runs in the real renderer: " + Sky.hookCalls);
+            check(Sky.active == 0, "sky module drives the active sky");
+        });
+        steps.add(() -> {
+            try {
+                cfg("hud.fps").scale = 2;
+                vc.config.switchTo("PvP");
+                cfg("hud.fps").scale = 3;
+                vc.config.switchTo("Default");
+                check(cfg("hud.fps").scale == 2, "profiles keep settings separate (Default)");
+                vc.config.switchTo("PvP");
+                check(cfg("hud.fps").scale == 3, "profiles keep settings separate (PvP)");
+                vc.config.switchTo("Default");
+                cfg("hud.fps").scale = 1;
+            } catch (Exception e) { check(false, "profiles: " + e); }
+            mc.setScreen(new HudStudioScreen(vc.modules, vc.config));
+        });
+        steps.add(() -> shot(mc, "02b-hud-studio"));
+        steps.add(() -> {
+            HudStudioScreen s = (HudStudioScreen) mc.currentScreen;
+            Module fps = vc.find("hud.fps");
+            cfg("hud.fps").enabled = true;
+            int px = (int) (cfg("hud.fps").x * s.width) + 2, py = (int) (cfg("hud.fps").y * s.height) + 2;
+            check(s.mouseClicked(px, py, 0) && s.selected != null, "HUD Studio picks up an element");
+            s.moveTo(fps, s.width / 2.0, s.height / 2.0);
+            check(Math.abs(cfg("hud.fps").x - 0.5) < 0.02 && Math.abs(cfg("hud.fps").y - 0.5) < 0.02, "HUD Studio moves an element");
+            s.selected = fps;
+            s.mouseClicked(s.width / 2.0 - 124 + 63 + 5, s.height - 20, 0);
+            check(cfg("hud.fps").scale == 1.25, "HUD Studio resizes an element");
+            cfg("hud.fps").scale = 1; cfg("hud.fps").x = 0.01; cfg("hud.fps").y = 0.01;
+            cfg("visual.sky").enabled = false;
+            cfg("custom.style").enabled = false;
+        });
+        steps.add(() -> {
+            check(Extras.nextDistance(30, 60, 12, 6, 16) == 11, "render distance drops when FPS is low");
+            check(Extras.nextDistance(120, 60, 12, 6, 16) == 13, "render distance recovers when FPS is high");
+            check(Extras.nextDistance(30, 60, 6, 6, 16) == 6, "render distance respects the minimum");
+            check(!Extras.autoToolAllowed(false), "auto tool is off on servers");
+            var inv = mc.player.getInventory();
+            var old = inv.getStack(4);
+            inv.setStack(4, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE));
+            int slot = Extras.bestSlot(mc, net.minecraft.block.Blocks.STONE.getDefaultState());
+            check(slot == 4, "auto tool picks the pickaxe for stone: slot " + slot);
+            Extras.select(mc, 4);
+            check(mc.player.getMainHandStack().getItem() == net.minecraft.item.Items.DIAMOND_PICKAXE, "auto tool switches to that slot");
+            Extras.select(mc, 0);
+            inv.setStack(4, old);
+            Extras.blocks.clear();
+            for (String s : new String[]{"Stone", "Dirt", "Stone", "Sand", "Clay", "Gravel"}) Extras.remember(s);
+            check(String.join(",", Extras.blocks).equals("Gravel,Clay,Sand,Stone"), "block history keeps the last four, no repeats");
+            cfg("visual.crosshairstudio").enabled = true;
+        });
+        steps.add(() -> {
+            check(Extras.CROSSHAIRS.size() == 5, "five crosshair shapes");
+            cfg("visual.crosshairstudio").enabled = false;
+        });
+        steps.add(() -> {
+            for (Module m : vc.modules.all()) if (m.text() != null) vc.config.get(m).enabled = false;
+            menu = new ModMenuScreen(vc.modules, vc.config);
+            mc.setScreen(menu);
+        });
+        steps.add(() -> shot(mc, "02-menu-all"));
+        for (Module.Category cat : Module.Category.values()) {
+            steps.add(() -> click("tab:" + cat.label));
+            for (Module m : vc.modules.all()) {
+                if (m.category() != cat) continue;
+                // Search isolates the row, so every module is reachable regardless of scrolling.
+                steps.add(() -> { menu.search = m.name(); menu.selected = null; });
+                steps.add(() -> {
+                    boolean before = cfg(m.id()).enabled;
+                    click("toggle:" + m.id());
+                    check(cfg(m.id()).enabled != before, m.id() + " toggles from the menu");
+                    click("toggle:" + m.id());
+                    check(cfg(m.id()).enabled == before, m.id() + " toggles back");
+                    click("edit:" + m.id());
+                    check(menu.selected == m, m.id() + " opens its settings");
+                });
+            }
+        }
+        steps.add(() -> { menu.selected = vc.find("visual.zoom"); });
+        steps.add(() -> shot(mc, "03-settings-zoom"));
+        steps.add(() -> { click("factor+"); check(vc.find("visual.zoom").option(cfg("visual.zoom"), "factor") == 5, "option stepper changes value"); });
+        steps.add(() -> {
+            FeatureConfig t = cfg("custom.theme");
+            t.options.put("theme", 3.0);
+            check(menu.accent() == 0xFF10B981, "theme changes the menu color");
+            t.enabled = false;
+            check(menu.accent() == 0xFF8B5CF6, "disabled theme falls back to the default color");
+            t.enabled = true;
+            t.options.clear();
+        });
+        steps.add(() -> { menu.selected = vc.find("hud.fps"); });
+        steps.add(() -> {
+            click("bind");
+            menu.keyPressed(GLFW.GLFW_KEY_C, 0, 0);
+            check(cfg("hud.fps").key == -1, "keybind conflict with zoom is refused");
+            menu.keyPressed(GLFW.GLFW_KEY_J, 0, 0);
+            check(cfg("hud.fps").key == GLFW.GLFW_KEY_J, "keybind is saved");
+        });
+        steps.add(() -> shot(mc, "04-settings-fps"));
+        steps.add(() -> { click("color:3"); check(cfg("hud.fps").color == 0xFF38BDF8, "color picker applies"); });
+        steps.add(() -> { click("tab:All"); menu.search = "ping"; });
+        steps.add(() -> { shot(mc, "05-search"); click("star:pvp.ping"); check(cfg("pvp.ping").favorite, "favorite is set"); });
+        steps.add(() -> click("tab:Favorites"));
+        steps.add(() -> { check(menu.centerOf("toggle:pvp.ping") != null, "favorites tab lists it"); check(menu.centerOf("toggle:hud.fps") == null, "favorites tab hides others"); });
+        steps.add(() -> click("tab:Recent"));
+        steps.add(() -> { check(cfg("pvp.ping").lastUsed > 0, "recents records usage"); shot(mc, "06-recent"); });
+        steps.add(() -> {
+            mc.setScreen(null);
+            try {
+                ConfigManager fresh = new ConfigManager(FabricLoader.getInstance().getConfigDir().resolve("vibeclient/features.json"));
+                fresh.load();
+                FeatureConfig c = fresh.get(vc.find("hud.fps"));
+                check(c.key == GLFW.GLFW_KEY_J && c.color == 0xFF38BDF8, "keybind and color persist to disk");
+                check(fresh.get(vc.find("pvp.ping")).favorite, "favorite persists to disk");
+            } catch (Exception e) { check(false, "reload config: " + e); }
+        });
+    }
+}

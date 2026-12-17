@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "vibeclient",
+  "version": "${version}",
+  "name": "VIBECLIENT",
+  "description": "YOUR GAME. YOUR VIBE.",
+  "authors": ["VIBE DEVELOPER"],
+  "environment": "client",
+  "mixins": ["vibeclient.mixins.json"],
+  "entrypoints": { "client": ["dev.vibe.client.fabric.VibeClient"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
