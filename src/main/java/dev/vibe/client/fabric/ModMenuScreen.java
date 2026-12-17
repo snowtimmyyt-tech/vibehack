@@ -20,6 +20,8 @@ import java.util.*;
 
 /** Module browser: search, categories, favorites, recents and a settings panel per module. */
 public final class ModMenuScreen extends Screen {
+    private static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("vibehack")
+            .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
     private static final int W = 416, H = 228, SIDE = 98;
     private static final int[] THEMES = {0xFF8B5CF6, 0xFFD946EF, 0xFF3B82F6, 0xFF10B981, 0xFFEF4444};
     private static final int[] COLORS = {0xFFD946EF, 0xFF8B5CF6, 0xFFFFFFFF, 0xFF38BDF8, 0xFF34D399, 0xFFFBBF24, 0xFFF87171};
@@ -100,9 +102,9 @@ public final class ModMenuScreen extends Screen {
         String key = profilesPage ? "profiles" : selected != null ? selected.id() : search.isEmpty() ? tab : "search";
         if (!key.equals(view)) { view = key; viewAt = now; }
         int x = (width - W) / 2, y = (height - H) / 2 + Math.round((1 - open) * 18), accent = accent();
-        int hot = mix(accent, 0xFFEC4899, 0.55f);
+        int hot = mix(accent, 0xFFC026D3, 0.55f);
 
-        ctx.fillGradient(0, 0, width, height, withAlpha(0xFF05010D, (int) (0x38 * open)), withAlpha(mix(accent, 0xFF000000, 0.72f), (int) (0x58 * open)));
+        ctx.fillGradient(0, 0, width, height, withAlpha(0xFF020006, (int) (0x70 * open)), withAlpha(mix(accent, 0xFF000000, 0.72f), (int) (0x58 * open)));
         // drifting sparks behind the panel
         for (int i = 0; i < 34; i++) {
             double speed = 0.006 + (i % 5) * 0.003;
@@ -119,7 +121,7 @@ public final class ModMenuScreen extends Screen {
         for (int i = 6; i >= 1; i--)
             ring(ctx, x - i - 1, y - i - 1, W + 2 * i + 2, H + 2 * i + 2, 8 + i, withAlpha(accent, 7 + (6 - i) * 7));
         float wave = (float) (0.5 + 0.5 * Math.sin(now / 900.0));
-        round(ctx, x, y, W, H, 7, 0x6E0B0613);
+        round(ctx, x, y, W, H, 7, 0xD005020C);
         ctx.fillGradient(x + 7, y + 1, x + W - 7, y + 46, 0x26FFFFFF, 0x00FFFFFF);
         ctx.fill(x + 8, y + 1, x + W - 8, y + 2, 0x55FFFFFF);
         ring(ctx, x - 1, y - 1, W + 2, H + 2, 8, withAlpha(mix(accent, hot, wave), 0xC8));
@@ -127,7 +129,7 @@ public final class ModMenuScreen extends Screen {
 
         ctx.drawItem(new ItemStack(Items.AMETHYST_SHARD), x + 8, y + 8);
         wordmark(ctx, x + 27, y + 9, now, accent, hot);
-        ctx.drawText(textRenderer, "v3.0", x + 27, y + 19, 0xFF6F617F, false);
+        ctx.drawText(textRenderer, "v" + VERSION, x + 27, y + 20, 0xFF9A8CB8, false);
 
         for (int i = 0; i < tabs.size(); i++) {
             String t = tabs.get(i);

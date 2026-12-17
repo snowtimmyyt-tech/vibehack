@@ -125,7 +125,7 @@ function Home({ version, setVersion, status, update, recheck }: { version: strin
   return (
     <>
       <div className="card">
-        <h1>VIBE<span>CLIENT</span></h1>
+        <h1>VIBE<span>HACK</span></h1>
         <p className="tag">YOUR GAME. YOUR VIBE.</p>
         <button className="play" onClick={run('play', `Opening Minecraft Launcher. Pick VIBEHACK ${version} and press Play.`)}>PLAY</button>
         <button className="ver" onClick={() => setPicking(true)}>Minecraft {version} · Fabric <span>change</span></button>
