@@ -94,7 +94,7 @@ final class HudStudioScreen extends Screen {
     @Override
     public void removed() {
         try { config.save(); } catch (IOException e) {
-            LoggerFactory.getLogger("VIBECLIENT").error("Could not save HUD layout", e);
+            LoggerFactory.getLogger("VIBEHACK").error("Could not save HUD layout", e);
         }
     }
 

@@ -38,7 +38,7 @@ public final class ModMenuScreen extends Screen {
     private record Hit(String id, int x, int y, int w, int h, Runnable action) {}
 
     ModMenuScreen(FeatureRegistry<Module> modules, ConfigManager config) {
-        super(Text.literal("VIBECLIENT"));
+        super(Text.literal("VIBEHACK"));
         this.modules = modules;
         this.config = config;
         for (Module.Category c : Module.Category.values()) tabs.add(c.label);
@@ -152,7 +152,7 @@ public final class ModMenuScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer, ch, tx, ty, mix(accent, hot, w));
             tx += textRenderer.getWidth(ch);
         }
-        ctx.drawTextWithShadow(textRenderer, "CLIENT", tx, ty, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, "HACK", tx, ty, 0xFFFFFFFF);
     }
 
     private static Item icon(Module m) {
@@ -205,6 +205,7 @@ public final class ModMenuScreen extends Screen {
             case "chat.mention" -> Items.BELL;
             case "chat.counter" -> Items.WRITABLE_BOOK;
             case "custom.theme" -> Items.MAGENTA_DYE;
+            case "baritone.main" -> Items.LEATHER_BOOTS;
             default -> Items.NETHER_STAR;
         };
     }
@@ -214,7 +215,7 @@ public final class ModMenuScreen extends Screen {
         button(ctx, "profile", config.profile(), px + sw + 4, y + 8, 66, () -> {
             List<String> all = ConfigManager.PROFILES;
             try { config.switchTo(all.get((all.indexOf(config.profile()) + 1) % all.size())); }
-            catch (IOException e) { LoggerFactory.getLogger("VIBECLIENT").error("Could not switch profile", e); }
+            catch (IOException e) { LoggerFactory.getLogger("VIBEHACK").error("Could not switch profile", e); }
             anim.clear();
         });
         button(ctx, "studio", "HUD Studio", px + sw + 74, y + 8, 66, () -> client.setScreen(new HudStudioScreen(modules, config)));
@@ -457,7 +458,7 @@ public final class ModMenuScreen extends Screen {
     @Override
     public void removed() {
         try { config.save(); } catch (IOException e) {
-            LoggerFactory.getLogger("VIBECLIENT").error("Could not save module settings", e);
+            LoggerFactory.getLogger("VIBEHACK").error("Could not save module settings", e);
         }
     }
 
