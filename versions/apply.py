@@ -64,7 +64,7 @@ if ver >= (1, 21, 9):
         open(w, 'w').write(re.sub(r'gradle-[0-9.]+-(bin|all)', 'gradle-9.2.0-bin', t))
     sub(main, 'sender.getId()', 'sender.id()')
     sub(main, 'InputUtil.isKeyPressed(mc.getWindow().getHandle(), c.key)', 'InputUtil.isKeyPressed(mc.getWindow(), c.key)')
-    ident = 'net.minecraft.util.Identifier.of("vibeclient", "main")'
+    ident = 'net.minecraft.util.Identifier.of("vibehack", "main")'
     sub(main, 'GLFW.GLFW_KEY_RIGHT_SHIFT, "VIBEHACK"));', f'GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.create({ident})));')
     e = F + 'Effects.java'
     sub(e, 'world.isClient &&', 'world.isClient() &&')
