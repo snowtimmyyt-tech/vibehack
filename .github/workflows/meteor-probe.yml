@@ -1,5 +1,8 @@
 name: Meteor probe (experiment, not part of the release)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/meteor-probe.yml']
 jobs:
   meteor:
     runs-on: ubuntu-latest
