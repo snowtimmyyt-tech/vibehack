@@ -12,6 +12,12 @@ jobs:
         with: { repository: MeteorDevelopment/meteor-client, ref: v0.5.8, path: meteor }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
+      - name: Pin Lithium to a release that still exists on Modrinth's maven (upstream's mirror maven.vram.io is down)
+        working-directory: meteor
+        run: |
+          v=$(curl -fsSL 'https://api.modrinth.com/v2/project/lithium/version?game_versions=%5B%221.21.1%22%5D&loaders=%5B%22fabric%22%5D' | python3 -c "import json,sys; d=json.load(sys.stdin); print(next(x for x in d if x['version_type']=='release')['version_number'])")
+          echo "lithium -> $v"
+          sed -i "s/^lithium_version=.*/lithium_version=$v/" gradle.properties
       - name: Build Meteor v0.5.8 from source
         working-directory: meteor
         run: sh ./gradlew build -x test --no-daemon
