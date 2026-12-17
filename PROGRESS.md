@@ -26,7 +26,7 @@ A phase is done only when its "done when" has actually been observed.
 |---|---|---|---|
 | 1. Inspect | VIBECLIENT, Meteor, Baritone, licenses | Report in `docs/COMPATIBILITY.md` | Done |
 | 2. Separate project | Own repo, mod ID, config folder, CI | 1.21.1 builds and the existing in-game self-test passes | Code written, never compiled |
-| 3. Shared systems | Glass GUI polish, keybind manager, diagnostics, own launcher/installer identity and install path | Launcher installs next to VIBECLIENT without touching it | Not started |
+| 3. Shared systems | Glass GUI polish, keybind manager, diagnostics, own launcher/installer identity and install path | Launcher installs next to VIBECLIENT without touching it | In progress: launcher + installer rebranded to `.vibehack`, 1.21.1 only; waiting on CI. Diagnostics not started |
 | 4. Meteor | GPL-3.0 license, event bus + settings adapter, then one module end to end, then render/world info, movement, combat in groups | Each group builds and has in-game tests; conflicts in the report resolved | Not started |
 | 5. Baritone | Test against the real 1.11.2 jar, expand settings and controls | CI pathfinds the player to a target in a test world | Bridge written, unit tested against stand-ins only |
 | 6. Module GUI and HUD | Typed settings widgets, animated toggles for new modules, Meteor info in HUD Studio | Every module is searchable and configurable, persists per profile | Not started |
@@ -34,3 +34,9 @@ A phase is done only when its "done when" has actually been observed.
 | 8. Release | Docs, third-party notices, source offer, installer | Clean install works; GPL/LGPL checklist complete | Not started |
 
 Largest risks: Meteor's ~190 mixin files, and its typed settings needing new GUI widgets. Phase 4 will take many sessions.
+
+## Phase 3 notes
+- Launcher, installer and profiles use `.vibehack`, `vibehack-launcher.exe`, `VIBEHACK-Setup.exe` and profile key `vibehack`. Nothing shared with VIBECLIENT's install.
+- Only Minecraft 1.21.1 is offered by the launcher and installer, because it is the only version with a verified VIBEHACK build.
+- The launcher's update checker still points at a `version.txt` release asset that doesn't exist yet; it reports "couldn't check" until the first release is published.
+- Installer/launcher CI (Windows) is unchanged from VIBECLIENT's apart from names and the single version. The release-upload job was removed until there is something to release.

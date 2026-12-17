@@ -8,11 +8,11 @@ fn appdata() -> Result<PathBuf, String> {
     env::var("APPDATA").map(PathBuf::from).map_err(|_| "APPDATA is not set".into())
 }
 
-const VERSIONS: [&str; 19] = ["1.20", "1.20.1", "1.20.2", "1.20.3", "1.20.4", "1.20.5", "1.20.6", "1.21", "1.21.1", "1.21.2", "1.21.3", "1.21.4", "1.21.5", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"];
+const VERSIONS: [&str; 1] = ["1.21.1"];
 
 fn game_dir(version: &str) -> Result<PathBuf, String> {
     if !VERSIONS.contains(&version) { return Err(format!("Unsupported version: {version}")); }
-    let root = appdata()?.join(".vibeclient");
+    let root = appdata()?.join(".vibehack");
     Ok(if version == "1.21.1" { root } else { root.join("versions").join(version) })
 }
 
@@ -35,7 +35,7 @@ fn select_profile(version: &str) -> Result<(), String> {
     let path = appdata()?.join(".minecraft").join("launcher_profiles.json");
     let text = fs::read_to_string(&path).map_err(|e| e.to_string())?;
     let mut json: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
-    let key = if version == "1.21.1" { "vibeclient".to_string() } else { format!("vibeclient-{version}") };
+    let key = if version == "1.21.1" { "vibehack".to_string() } else { format!("vibehack-{version}") };
     let profile = json.get_mut("profiles").and_then(|p| p.get_mut(&key)).ok_or("Profile not found. Run the installer again.")?;
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs();
     profile["lastUsed"] = Value::String(iso(secs));
@@ -125,5 +125,5 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![play, open_mods, open_logs, list_mods, toggle_mod, remove_mod, search_mods, install_mod, status, installed_versions, check_update, open_download])
         .run(tauri::generate_context!())
-        .expect("failed to start VIBECLIENT");
+        .expect("failed to start VIBEHACK");
 }

@@ -1,4 +1,4 @@
-//! Mod manager for %APPDATA%\.vibeclient\mods
+//! Mod manager for %APPDATA%\.vibehack\mods
 use serde_json::{json, Value};
 use sha2::{Digest, Sha512};
 use std::{collections::HashSet, fs, io::Read, path::{Path, PathBuf}, time::Duration};
@@ -10,7 +10,7 @@ type R<T> = Result<T, String>;
 fn err(e: impl std::fmt::Display) -> String { e.to_string() }
 
 fn locked(name: &str) -> bool {
-    name == "fabric-api.jar" || name.starts_with("vibeclient-")
+    name == "fabric-api.jar" || name.starts_with("vibehack-")
 }
 
 fn safe_name(name: &str) -> R<&str> {
@@ -40,7 +40,7 @@ pub fn list(dir: &Path) -> R<Vec<Value>> {
 pub fn set_enabled(dir: &Path, name: &str, enabled: bool) -> R<()> {
     let on = dir.join(safe_name(name)?);
     let off = dir.join(format!("{name}.disabled"));
-    if locked(name) { return Err("VIBECLIENT needs this mod".into()); }
+    if locked(name) { return Err("VIBEHACK needs this mod".into()); }
     let (from, to) = if enabled { (off, on) } else { (on, off) };
     if to.exists() { return Err("A file with that name already exists".into()); }
     fs::rename(from, to).map_err(err)
@@ -49,7 +49,7 @@ pub fn set_enabled(dir: &Path, name: &str, enabled: bool) -> R<()> {
 /// Moves the mod into ../removed-mods so it can be recovered.
 pub fn remove(dir: &Path, name: &str) -> R<()> {
     safe_name(name)?;
-    if locked(name) { return Err("VIBECLIENT needs this mod".into()); }
+    if locked(name) { return Err("VIBEHACK needs this mod".into()); }
     let bin = dir.parent().ok_or("No parent folder")?.join("removed-mods");
     fs::create_dir_all(&bin).map_err(err)?;
     let mut src = dir.join(name);
@@ -59,7 +59,7 @@ pub fn remove(dir: &Path, name: &str) -> R<()> {
 
 fn get(url: &str) -> ureq::Request {
     ureq::get(url)
-        .set("User-Agent", "snowtimmyyt-tech/vibeclient")
+        .set("User-Agent", "snowtimmyyt-tech/vibehack")
         .timeout(Duration::from_secs(60))
 }
 
@@ -157,7 +157,7 @@ mod tests {
         let d = temp("protect");
         fs::write(d.join("fabric-api.jar"), "x").unwrap();
         assert!(remove(&d, "fabric-api.jar").is_err());
-        assert!(set_enabled(&d, "vibeclient-0.2.0.jar", false).is_err());
+        assert!(set_enabled(&d, "vibehack-0.2.0.jar", false).is_err());
         assert!(remove(&d, "../evil.jar").is_err());
     }
 

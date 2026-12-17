@@ -6,7 +6,7 @@ import './style.css';
 type Mod = { name: string; enabled: boolean; locked: boolean };
 type Hit = { project_id: string; title: string; description: string; author: string };
 
-const VERSIONS = ['1.21.11', '1.21.10', '1.21.9', '1.21.8', '1.21.7', '1.21.6', '1.21.5', '1.21.4', '1.21.3', '1.21.2', '1.21.1', '1.21', '1.20.6', '1.20.5', '1.20.4', '1.20.3', '1.20.2', '1.20.1', '1.20'];
+const VERSIONS = ['1.21.1'];
 
 type Status = { minecraft: boolean; client: boolean; fabric: boolean };
 type Update = { state: 'checking' } | { state: 'error' } | { state: 'ok'; current: string; latest: string; newer: boolean };
@@ -47,7 +47,7 @@ function Splash({ status, update, version, done }: { status: Status | null; upda
   const [leaving, setLeaving] = useState(false);
   const steps: [string, boolean | null][] = [
     ['Finding Minecraft', status ? status.minecraft : null],
-    [`VIBECLIENT for ${version}`, status ? status.client : null],
+    [`VIBEHACK for ${version}`, status ? status.client : null],
     ['Fabric API', status ? status.fabric : null],
     [updateText(update), update.state === 'checking' ? null : update.state === 'ok'],
   ];
@@ -68,7 +68,7 @@ function Splash({ status, update, version, done }: { status: Status | null; upda
   return (
     <div className={'splash' + (leaving ? ' leaving' : '')} onClick={() => setLeaving(true)}>
       <div className="cube"><i /><i /><i /><i /></div>
-      <h1>{[...'VIBECLIENT'].map((c, i) => <b key={i} className={i > 3 ? 'pink' : ''} style={{ animationDelay: `${i * 55}ms` }}>{c}</b>)}</h1>
+      <h1>{[...'VIBEHACK'].map((c, i) => <b key={i} className={i > 3 ? 'pink' : ''} style={{ animationDelay: `${i * 55}ms` }}>{c}</b>)}</h1>
       <div className="bar"><i style={{ transform: `scaleX(${step / steps.length})` }} /></div>
       <ul>{steps.map(([label, ok], i) => (
         <li key={i} className={i < step ? (ok ? 'ok' : 'bad') : i === step ? 'now' : ''}>{label}</li>
@@ -127,11 +127,11 @@ function Home({ version, setVersion, status, update, recheck }: { version: strin
       <div className="card">
         <h1>VIBE<span>CLIENT</span></h1>
         <p className="tag">YOUR GAME. YOUR VIBE.</p>
-        <button className="play" onClick={run('play', `Opening Minecraft Launcher. Pick VIBECLIENT ${version} and press Play.`)}>PLAY</button>
+        <button className="play" onClick={run('play', `Opening Minecraft Launcher. Pick VIBEHACK ${version} and press Play.`)}>PLAY</button>
         <button className="ver" onClick={() => setPicking(true)}>Minecraft {version} · Fabric <span>change</span></button>
         <div className="lights">
           {light('Minecraft', status?.minecraft)}
-          {light('VIBECLIENT', status?.client)}
+          {light('VIBEHACK', status?.client)}
           {light('Fabric API', status?.fabric)}
         </div>
         <div className="row">
@@ -192,7 +192,7 @@ function Mods({ version }: { version: string }) {
             <div className="info"><b className={m.enabled ? '' : 'dim'}>{m.name.replace(/\.jar$/, '')}</b></div>
             {m.locked ? <small>Required</small> : <>
               <button className="small" disabled={!!busy} onClick={() => confirm === m.name
-                ? act(m.name, async () => { await invoke('remove_mod', { version, name: m.name }); return 'Uninstalled. A copy is in .vibeclient\\removed-mods'; })
+                ? act(m.name, async () => { await invoke('remove_mod', { version, name: m.name }); return 'Uninstalled. A copy is in .vibehack\\removed-mods'; })
                 : setConfirm(m.name)}>{confirm === m.name ? 'Sure?' : 'Uninstall'}</button>
               <button className={'switch' + (m.enabled ? ' on' : '')} disabled={!!busy} aria-label="Toggle mod"
                 onClick={() => act(m.name, async () => { await invoke('toggle_mod', { version, name: m.name, enabled: !m.enabled }); return 'Saved. Restart Minecraft to apply.'; })}><i /></button>

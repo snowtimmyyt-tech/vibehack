@@ -2,13 +2,13 @@
 use serde_json::{json, Value};
 use std::{fs, path::Path, time::Duration};
 
-const VERSION_URL: &str = "https://github.com/snowtimmyyt-tech/vibeclient/releases/download/v0.1.0/version.txt";
-pub const DOWNLOAD: &str = "https://github.com/snowtimmyyt-tech/vibeclient/releases/download/v0.1.0/VIBECLIENT-Setup.exe";
+const VERSION_URL: &str = "https://github.com/snowtimmyyt-tech/vibehack/releases/download/v0.1.0/version.txt";
+pub const DOWNLOAD: &str = "https://github.com/snowtimmyyt-tech/vibehack/releases/download/v0.1.0/VIBEHACK-Setup.exe";
 
 pub fn has_client(mods: &Path) -> bool {
     fs::read_dir(mods).map(|entries| entries.flatten().any(|e| {
         let n = e.file_name().to_string_lossy().into_owned();
-        n.starts_with("vibeclient-") && n.ends_with(".jar")
+        n.starts_with("vibehack-") && n.ends_with(".jar")
     })).unwrap_or(false)
 }
 
@@ -62,7 +62,7 @@ mod tests {
         fs::create_dir_all(game.join("mods")).unwrap();
         assert_eq!(check(&mc, &game), json!({"minecraft": false, "client": false, "fabric": false}));
         fs::write(mc.join("launcher_profiles.json"), "{}").unwrap();
-        fs::write(game.join("mods/vibeclient-2.9.0.jar"), "").unwrap();
+        fs::write(game.join("mods/vibehack-2.9.0.jar"), "").unwrap();
         assert_eq!(check(&mc, &game), json!({"minecraft": true, "client": true, "fabric": false}));
         fs::write(game.join("mods/fabric-api.jar"), "").unwrap();
         assert_eq!(check(&mc, &game), json!({"minecraft": true, "client": true, "fabric": true}));
