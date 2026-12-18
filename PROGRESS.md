@@ -80,13 +80,18 @@ Only items verified by a CI run are ticked. Everything else is open.
 - [x] Core tests 34/34; in-game self-test failures=0
 - [x] Cleanup: leftover VIBECLIENT log string, probe workflow removed
 
+### Done since
+- [x] README with screenshots and install steps
+- [x] GitHub Release v0.1.0 with VIBEHACK-Setup.exe (built, tested and install-checked by CI)
+- [x] Baritone self-test made robust against the random test world (it failed once when the goal was unreachable)
+
 ### Open
 - [x] Active-modules HUD new position checked in a screenshot
 - [x] `foundation-3.0` is the default branch (old VIBECLIENT copy kept on `main`)
 - [ ] Meteor modules verified to really work (Fullbright, a combat module, Zoom overlap)
 - [ ] Meteor's Baritone commands vs VIBEHACK's
 - [ ] Typed per-module settings, more HUD Studio polish
-- [ ] Diagnostics / error reporting
+- [x] Diagnostics: `/vhreport` copies a report (versions, mods, Meteor/Baritone state, recent log warnings) to the clipboard and saves `vibehack/diagnostics.txt`; self-test builds it in CI
 - [ ] Splash checked inside the real Tauri app
 - [ ] Installer tried on a real Windows machine
 - [ ] Code signing (SmartScreen warns)
