@@ -40,3 +40,9 @@ Largest risks: Meteor's ~190 mixin files, and its typed settings needing new GUI
 - Only Minecraft 1.21.1 is offered by the launcher and installer, because it is the only version with a verified VIBEHACK build.
 - The launcher's update checker still points at a `version.txt` release asset that doesn't exist yet; it reports "couldn't check" until the first release is published.
 - Installer/launcher CI (Windows) is unchanged from VIBECLIENT's apart from names and the single version. The release-upload job was removed until there is something to release.
+
+## Meteor probe result (CI run 50210334043, Minecraft 1.21.1)
+- Meteor v0.5.8 builds from source in CI only after two workarounds: upstream's Lithium maven mirror (maven.vram.io) is dead, so Lithium is pinned to 0.13.0 from Modrinth, and Meteor's two Lithium-compat mixins are removed.
+- Meteor v0.5.8 and VIBEHACK 0.1.0 load together on 1.21.1: Meteor initializes, no mixin conflicts, and VIBEHACK's whole in-game self-test passes with Meteor loaded (failures=0).
+- NOT tested: Meteor modules themselves, Meteor together with Baritone (Meteor targets its own Baritone fork), the shared Right Shift keybind, Meteor's update check/network behavior.
+- No Meteor code is in this repository. Meteor runs as a separate jar built in CI.
