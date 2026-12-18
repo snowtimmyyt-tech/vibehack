@@ -81,8 +81,8 @@ Only items verified by a CI run are ticked. Everything else is open.
 - [x] Cleanup: leftover VIBECLIENT log string, probe workflow removed
 
 ### Open
-- [ ] Active-modules HUD new position checked in a screenshot
-- [ ] `foundation-3.0` made the main line (needs your choice: default branch or new branch)
+- [x] Active-modules HUD new position checked in a screenshot
+- [x] `foundation-3.0` is the default branch (old VIBECLIENT copy kept on `main`)
 - [ ] Meteor modules verified to really work (Fullbright, a combat module, Zoom overlap)
 - [ ] Meteor's Baritone commands vs VIBEHACK's
 - [ ] Typed per-module settings, more HUD Studio polish
