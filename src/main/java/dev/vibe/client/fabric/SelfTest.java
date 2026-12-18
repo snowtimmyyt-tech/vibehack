@@ -221,6 +221,7 @@ final class SelfTest {
 
     /** Real Baritone must be installed (CI downloads it): the player has to actually walk to the goal. */
     private void baritone(MinecraftClient mc) {
+        final double[] goal = new double[2];
         for (int i = 0; i < 10; i++) steps.add(() -> { mc.player.getAbilities().flying = false; });
         steps.add(() -> {
             System.out.println("[SELFTEST] baritone start: onGround=" + mc.player.isOnGround() + " pos=" + mc.player.getBlockPos().toShortString());
@@ -231,12 +232,27 @@ final class SelfTest {
             start[0] = Math.floor(mc.player.getX()) + 0.5;
             start[1] = mc.player.getBlockY();
             start[2] = Math.floor(mc.player.getZ()) + 0.5;
-            var r = BaritoneModule.bridge.execute("goto " + (int) (start[0] + 6) + " " + (int) start[1] + " " + (int) start[2]);
+            // The test world is random: pick a goal that is really standable (air at feet and head, solid below).
+            goal[0] = start[0] + 6; goal[1] = start[2];
+            boolean found = false;
+            int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            outer:
+            for (int dist : new int[]{6, 5, 4}) for (int[] dir : dirs) {
+                var feet = new net.minecraft.util.math.BlockPos((int) Math.floor(start[0]) + dir[0] * dist, (int) start[1], (int) Math.floor(start[2]) + dir[1] * dist);
+                if (mc.world.getBlockState(feet).getCollisionShape(mc.world, feet).isEmpty()
+                        && mc.world.getBlockState(feet.up()).getCollisionShape(mc.world, feet.up()).isEmpty()
+                        && !mc.world.getBlockState(feet.down()).getCollisionShape(mc.world, feet.down()).isEmpty()
+                        && mc.world.getFluidState(feet).isEmpty() && mc.world.getFluidState(feet.down()).isEmpty()) {
+                    goal[0] = feet.getX() + 0.5; goal[1] = feet.getZ() + 0.5; found = true; break outer;
+                }
+            }
+            System.out.println("[SELFTEST] baritone goal " + goal[0] + ", " + goal[1] + " standable=" + found);
+            var r = BaritoneModule.bridge.execute("goto " + (int) Math.floor(goal[0]) + " " + (int) start[1] + " " + (int) Math.floor(goal[1]));
             check(r == dev.vibe.client.core.BaritoneBridge.Result.OK, "baritone accepts goto: " + r + " " + BaritoneModule.bridge.lastError());
         });
         for (int i = 0; i < 20; i++) steps.add(() -> {});
         steps.add(() -> {
-            double d = Math.hypot(mc.player.getX() - (start[0] + 6), mc.player.getZ() - start[2]);
+            double d = Math.hypot(mc.player.getX() - goal[0], mc.player.getZ() - goal[1]);
             System.out.println("[SELFTEST] baritone end: onGround=" + mc.player.isOnGround() + " pos=" + mc.player.getBlockPos().toShortString());
             check(d < 2.5, "baritone walked the player to the goal (distance left " + d + ")");
             BaritoneModule.bridge.execute("cancel");
