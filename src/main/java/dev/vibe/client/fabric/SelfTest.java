@@ -146,6 +146,11 @@ final class SelfTest {
             for (String f : meteorFailed) System.out.println("[SELFTEST] METEOR failure: " + f);
             check(meteorFailed.isEmpty(), "no Meteor module threw when switched on and off (" + meteorFailed.size() + " did)");
         });
+        steps.add(() -> {
+            String r = Diagnostics.report(vc, mc);
+            System.out.println("[SELFTEST] DIAG\n" + r);
+            check(r.contains("VIBEHACK:") && r.contains("Minecraft:") && r.contains("Meteor bridge:") && r.contains("Mods:"), "diagnostics report is built");
+        });
         // The VIBEHACK menu must really drive Meteor, and Right Shift must belong to VIBEHACK.
         steps.add(() -> {
             long n = vc.modules.all().stream().filter(m -> m.id().startsWith("meteor.")).count();

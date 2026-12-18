@@ -47,6 +47,7 @@ final class MeteorBridge {
     static String categoryOf(String id) { return CATEGORY.getOrDefault(id, ""); }
     static Item icon(String id) { return ICON.getOrDefault(id, Items.NETHER_STAR); }
     static boolean installed() { return registered; }
+    static int count() { return MINE.size(); }
 
     private static void tick(VibeClient vc, MinecraftClient mc) {
         if (absent) return;
