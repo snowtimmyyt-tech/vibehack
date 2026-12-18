@@ -46,3 +46,8 @@ Largest risks: Meteor's ~190 mixin files, and its typed settings needing new GUI
 - Meteor v0.5.8 and VIBEHACK 0.1.0 load together on 1.21.1: Meteor initializes, no mixin conflicts, and VIBEHACK's whole in-game self-test passes with Meteor loaded (failures=0).
 - NOT tested: Meteor modules themselves, Meteor together with Baritone (Meteor targets its own Baritone fork), the shared Right Shift keybind, Meteor's update check/network behavior.
 - No Meteor code is in this repository. Meteor runs as a separate jar built in CI.
+
+## Meteor module test (CI run 8174784, Minecraft 1.21.1, singleplayer test world)
+- 171 Meteor modules found. auto-log and auto-reconnect skipped (they disconnect). 169 switched on, left running for a moment, switched off.
+- 164 stayed on, 5 switched themselves off (quiver, burrow, chest-swap, auto-wasp, auto-city: they need items or targets that the test world lacks). 0 threw errors, no crash, no mixin errors, all VIBEHACK tests still pass with Meteor and Baritone loaded.
+- This proves the modules load and toggle. It does NOT prove each does its job: most need a target, items, or a server, and none were exercised.
