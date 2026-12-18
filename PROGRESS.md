@@ -59,3 +59,36 @@ Largest risks: Meteor's ~190 mixin files, and its typed settings needing new GUI
 - Sidebar tabs now scale to fit.
 - Verified in CI (in-game self-test, failures=0): Meteor module count, Meteor key unbound, Right Shift default, Fullbright toggled from VIBEHACK and back, Meteor-side toggle updating the card. 169 Meteor modules toggled without exceptions (5 switched themselves off, likely missing items/targets).
 - NOT verified: that each Meteor module actually does its job; Meteor's own Baritone commands; other Minecraft versions; the installer on a real Windows machine; the launcher splash inside the real Tauri app (browser render only).
+
+
+## Checklist (edit the boxes as work lands)
+Only items verified by a CI run are ticked. Everything else is open.
+
+### Done and verified (Minecraft 1.21.1)
+- [x] Separate repo `snowtimmyyt-tech/vibehack`; VIBECLIENT untouched
+- [x] VIBECLIENT 3.0 imported as the base (menu, HUD, cosmetics, config, profiles, keybinds)
+- [x] Rebrand: name, wordmark, purple/black glass menu, own config folder, logger name
+- [x] Baritone 1.11.2 bridge, own settings and `/vh` command; real pathing test passes
+- [x] Meteor v0.5.8 built from source, loads beside VIBEHACK with no mixin conflicts
+- [x] 171 Meteor modules in the VIBEHACK menu, state mirrored both ways
+- [x] 169 Meteor modules toggled in-game with no exceptions
+- [x] Right Shift opens the menu; Meteor's own GUI key unbound
+- [x] "Active modules" HUD element; sidebar fits all tabs
+- [x] GPL-3.0 licence, third-party notices, Baritone LGPL text, reproducible Meteor build script
+- [x] Windows launcher + installer built in CI, silent-install check passes, launcher stays alive 10 s
+- [x] Hacker splash (scrolling purple glyphs, then big VIBEHACK), browser render only
+- [x] Core tests 34/34; in-game self-test failures=0
+- [x] Cleanup: leftover VIBECLIENT log string, probe workflow removed
+
+### Open
+- [ ] Active-modules HUD new position checked in a screenshot
+- [ ] `foundation-3.0` made the main line (needs your choice: default branch or new branch)
+- [ ] Meteor modules verified to really work (Fullbright, a combat module, Zoom overlap)
+- [ ] Meteor's Baritone commands vs VIBEHACK's
+- [ ] Typed per-module settings, more HUD Studio polish
+- [ ] Diagnostics / error reporting
+- [ ] Splash checked inside the real Tauri app
+- [ ] Installer tried on a real Windows machine
+- [ ] Code signing (SmartScreen warns)
+- [ ] Minecraft 1.21.11 and other versions, each built and tested
+- [ ] GitHub Release of the .exe (only when you say so)

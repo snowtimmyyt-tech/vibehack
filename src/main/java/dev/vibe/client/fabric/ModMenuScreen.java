@@ -230,7 +230,7 @@ public final class ModMenuScreen extends Screen {
         try { job.run(); notice = done; anim.clear(); }
         catch (IllegalArgumentException e) { notice = e.getMessage(); }
         catch (IOException e) {
-            LoggerFactory.getLogger("VIBECLIENT").error("Profile action failed", e);
+            LoggerFactory.getLogger("VIBEHACK").error("Profile action failed", e);
             notice = "Couldn't save that. Check the logs.";
         }
     }
