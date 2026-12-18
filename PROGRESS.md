@@ -51,3 +51,11 @@ Largest risks: Meteor's ~190 mixin files, and its typed settings needing new GUI
 - 171 Meteor modules found. auto-log and auto-reconnect skipped (they disconnect). 169 switched on, left running for a moment, switched off.
 - 164 stayed on, 5 switched themselves off (quiver, burrow, chest-swap, auto-wasp, auto-city: they need items or targets that the test world lacks). 0 threw errors, no crash, no mixin errors, all VIBEHACK tests still pass with Meteor and Baritone loaded.
 - This proves the modules load and toggle. It does NOT prove each does its job: most need a target, items, or a server, and none were exercised.
+
+## Meteor in the VIBEHACK menu, HUD, Right Shift (0.1.0, Minecraft 1.21.1)
+- All Meteor modules (171 found in CI) appear as cards in a Meteor tab of the VIBEHACK menu, with a category cycler and an "Open Meteor settings" button. Toggle state is mirrored both ways.
+- Meteor's own GUI key is unbound; VIBEHACK menu opens with Right Shift.
+- New HUD element "Active modules" (hud.arraylist), draggable in HUD Studio.
+- Sidebar tabs now scale to fit.
+- Verified in CI (in-game self-test, failures=0): Meteor module count, Meteor key unbound, Right Shift default, Fullbright toggled from VIBEHACK and back, Meteor-side toggle updating the card. 169 Meteor modules toggled without exceptions (5 switched themselves off, likely missing items/targets).
+- NOT verified: that each Meteor module actually does its job; Meteor's own Baritone commands; other Minecraft versions; the installer on a real Windows machine; the launcher splash inside the real Tauri app (browser render only).

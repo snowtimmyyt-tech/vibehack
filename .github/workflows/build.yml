@@ -68,10 +68,13 @@ jobs:
         run: |
           sudo apt-get install -y imagemagick >/dev/null
           ls -la run/screenshots || true
-          for f in run/screenshots/02-menu-all.png run/screenshots/02b-hud-studio.png run/screenshots/03-hud-active.png run/screenshots/04-meteor-tab.png; do
-            [ -f "$f" ] || { echo "MISSING $f"; continue; }
-            echo "SHOT $(basename "$f" .png) $(convert "$f" -resize 854x -quality 72 jpg:- | base64 -w0)"
-          done
+          for n in 02-menu-all 02b-hud-studio 03-hud-active 04-meteor-tab; do
+            f=run/screenshots/$n.png
+            if [ ! -f "$f" ]; then echo "MISSING $f"; continue; fi
+            if convert "$f" -resize 800x -quality 60 /tmp/$n.jpg; then
+              base64 -w0 /tmp/$n.jpg | fold -w 3000 | awk -v n=$n '{print "SHOTPART " n " " NR " " $0}'
+            else echo "CONVERTFAIL $n"; fi
+          done || true
       - name: Collect jars
         run: |
           mkdir out
