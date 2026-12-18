@@ -1,5 +1,12 @@
 name: VIBEHACK build, test and installer
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Publish a GitHub Release with this tag (for example v0.1.0); leave empty for a normal build'
+        required: false
+        default: ''
 jobs:
   meteor:
     runs-on: ubuntu-latest
@@ -151,7 +158,7 @@ jobs:
           'Installer and launcher app work'
   release:
     needs: [verify]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -161,7 +168,8 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          gh release create "$GITHUB_REF_NAME" VIBEHACK-Setup.exe -R "$GITHUB_REPOSITORY" \
-            --title "VIBEHACK ${GITHUB_REF_NAME#v}" \
+          gh release create "$TAG" VIBEHACK-Setup.exe -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "VIBEHACK ${TAG#v}" \
             --notes "First VIBEHACK build for Minecraft 1.21.1 (Fabric): VIBECLIENT base, Meteor Client v0.5.8 modules in the VIBEHACK menu, Baritone 1.11.2. Built, tested and install-checked by CI. Unsigned, so Windows SmartScreen will warn (More info, then Run anyway). Other Minecraft versions are not available yet. Licensed GPL-3.0; see THIRD_PARTY_NOTICES.md."
