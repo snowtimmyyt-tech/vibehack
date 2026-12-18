@@ -149,3 +149,19 @@ jobs:
           if ($app.HasExited) { throw "launcher app closed on startup ($($app.ExitCode))" }
           $app.Kill()
           'Installer and launcher app work'
+  release:
+    needs: [verify]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: VIBEHACK-Setup }
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" VIBEHACK-Setup.exe -R "$GITHUB_REPOSITORY" \
+            --title "VIBEHACK ${GITHUB_REF_NAME#v}" \
+            --notes "First VIBEHACK build for Minecraft 1.21.1 (Fabric): VIBECLIENT base, Meteor Client v0.5.8 modules in the VIBEHACK menu, Baritone 1.11.2. Built, tested and install-checked by CI. Unsigned, so Windows SmartScreen will warn (More info, then Run anyway). Other Minecraft versions are not available yet. Licensed GPL-3.0; see THIRD_PARTY_NOTICES.md."
