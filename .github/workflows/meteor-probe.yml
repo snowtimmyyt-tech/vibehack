@@ -50,11 +50,11 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: 'true'
         run: |
           mkdir -p run/mods
-          cp $(ls meteor-jars/*.jar | grep -v -e sources -e dev | head -1) run/mods/meteor-client.jar
+          cp meteor-jars/meteor-client-0.5.8.jar run/mods/meteor-client.jar
           ls -la run/mods
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:2\nguiScale:2\ntutorialStep:none\n' > run/options.txt
           set -o pipefail
-          xvfb-run -a -s '-screen 0 1280x720x24' sh ./gradlew runClient -Pselftest --no-daemon 2>&1 | tee game.log || true
+          timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' sh ./gradlew runClient -Pselftest --no-daemon 2>&1 | tee game.log || true
           echo "== mods loaded"; grep -E 'Loading [0-9]+ mods|meteor' game.log | head -8
           echo "== mixin problems"; grep -iE 'mixin.*(error|fail|conflict)|InvalidInjection|MixinApplyError|Critical injection' game.log | head -20
           echo "== result"; grep -E 'SELFTEST\] (FAIL|DONE)' game.log | head -10
