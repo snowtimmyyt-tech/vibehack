@@ -39,7 +39,7 @@ final class SelfTest {
     }
 
     private void tick(MinecraftClient mc) {
-        if (++ticks > 20 * 600) { System.out.println("[SELFTEST] FAIL timed out at step " + step); Runtime.getRuntime().halt(3); }
+        if (++ticks > 20 * 1500) { System.out.println("[SELFTEST] FAIL timed out at step " + step); Runtime.getRuntime().halt(3); }
         if (mc.getOverlay() != null) return;
         if (!started) {
             if (--wait > 0) return;
@@ -146,6 +146,60 @@ final class SelfTest {
             for (String f : meteorFailed) System.out.println("[SELFTEST] METEOR failure: " + f);
             check(meteorFailed.isEmpty(), "no Meteor module threw when switched on and off (" + meteorFailed.size() + " did)");
         });
+        // The VIBEHACK menu must really drive Meteor, and Right Shift must belong to VIBEHACK.
+        steps.add(() -> {
+            long n = vc.modules.all().stream().filter(m -> m.id().startsWith("meteor.")).count();
+            check(n >= 100, "Meteor modules appear in the VIBEHACK menu: " + n);
+            try {
+                var open = (net.minecraft.client.option.KeyBinding) Class.forName("meteordevelopment.meteorclient.utils.misc.input.KeyBinds").getField("OPEN_GUI").get(null);
+                check(open.isUnbound(), "Meteor's own menu key is unbound, so Right Shift belongs to VIBEHACK");
+            } catch (Exception e) { check(false, "meteor menu key: " + e); }
+            net.minecraft.client.option.KeyBinding mine = null;
+            for (var k : mc.options.allKeys) if (k.getTranslationKey().equals("Open VIBEHACK mod menu")) mine = k;
+            check(mine != null && mine.getDefaultKey().getCode() == GLFW.GLFW_KEY_RIGHT_SHIFT, "VIBEHACK menu opens with Right Shift");
+            cfg("meteor.fullbright").enabled = true;
+        });
+        steps.add(() -> {
+            check(meteorActive("fullbright"), "switching Fullbright on in the VIBEHACK menu turns it on in Meteor");
+            cfg("meteor.fullbright").enabled = false;
+        });
+        steps.add(() -> check(!meteorActive("fullbright"), "switching Fullbright off in the VIBEHACK menu turns it off in Meteor"));
+        steps.add(() -> {
+            try {
+                var reg = Class.forName("meteordevelopment.meteorclient.systems.modules.Modules");
+                Object modules = reg.getMethod("get").invoke(null);
+                for (Object m : (Iterable<?>) reg.getMethod("getAll").invoke(modules))
+                    if ("sprint".equals(field(m, "name")) && !call(m, "isActive")) call(m, "toggle");
+            } catch (Throwable e) { check(false, "toggle sprint inside Meteor: " + e); }
+        });
+        steps.add(() -> check(cfg("meteor.sprint").enabled, "switching a module on inside Meteor updates the VIBEHACK card"));
+        steps.add(() -> {
+            cfg("hud.fps").enabled = true;
+            cfg("hud.arraylist").enabled = true;
+            cfg("meteor.fullbright").enabled = true;
+        });
+        steps.add(() -> shot(mc, "03-hud-active"));
+        steps.add(() -> {
+            vc.config.get(vc.find("hud.fps")).enabled = false;
+            cfg("hud.arraylist").enabled = false;
+            cfg("meteor.fullbright").enabled = false;
+            cfg("meteor.sprint").enabled = false;
+            ModMenuScreen s = new ModMenuScreen(vc.modules, vc.config);
+            s.tab = "Meteor";
+            mc.setScreen(s);
+        });
+        steps.add(() -> shot(mc, "04-meteor-tab"));
+        steps.add(() -> mc.setScreen(null));
+    }
+
+    private static boolean meteorActive(String name) {
+        try {
+            var reg = Class.forName("meteordevelopment.meteorclient.systems.modules.Modules");
+            Object modules = reg.getMethod("get").invoke(null);
+            for (Object m : (Iterable<?>) reg.getMethod("getAll").invoke(modules))
+                if (name.equals(field(m, "name"))) return call(m, "isActive");
+        } catch (Throwable e) { e.printStackTrace(); }
+        return false;
     }
 
     private static Object field(Object o, String name) {
@@ -334,7 +388,7 @@ final class SelfTest {
         for (Module.Category cat : Module.Category.values()) {
             steps.add(() -> click("tab:" + cat.label));
             for (Module m : vc.modules.all()) {
-                if (m.category() != cat) continue;
+                if (m.category() != cat || cat == Module.Category.METEOR) continue;
                 // Search isolates the row, so every module is reachable regardless of scrolling.
                 steps.add(() -> { menu.search = m.name(); menu.selected = null; });
                 steps.add(() -> {

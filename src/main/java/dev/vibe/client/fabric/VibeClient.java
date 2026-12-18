@@ -45,16 +45,18 @@ public final class VibeClient implements ClientModInitializer {
 
         effects = new Effects(this);
         BaritoneModule.install(this);
+        MeteorBridge.install(this);
         ClientTickEvents.END_CLIENT_TICK.register(effects::tick);
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "Open VIBEHACK mod menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, "VIBEHACK"));
+                "Open VIBEHACK mod menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "VIBEHACK"));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menu.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new ModMenuScreen(modules, config));
             if (mc.currentScreen instanceof ChatScreen) ChatState.unread = 0;
             keys(mc);
             ambient(mc);
             Extras.tick(this, mc);
+            updateActive();
         });
         HudRenderCallback.EVENT.register((ctx, tick) -> render(ctx));
         ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) -> {
@@ -66,6 +68,15 @@ public final class VibeClient implements ClientModInitializer {
             if (!overlay) onChat(message.getString());
         });
         if (Boolean.getBoolean("vibeclient.selftest")) SelfTest.install(this);
+    }
+
+    private void updateActive() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Module m : modules.all())
+            if (m.text() == null && !m.holdKey() && m.category() != Module.Category.CUSTOM && !m.id().startsWith("visual.crosshair") && config.get(m).enabled)
+                out.add(m.name());
+        out.sort(java.util.Comparator.comparingInt(String::length).reversed());
+        Extras.active = out.size() > 16 ? out.subList(0, 16) : out;
     }
 
     void onChat(String text) {

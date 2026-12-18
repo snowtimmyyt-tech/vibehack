@@ -39,7 +39,7 @@ final class BaritoneModule {
         // Stopping must always work, even with the module off.
         boolean stopping = command.equals("stop") || command.equals("cancel");
         if (!enabled && !stopping) {
-            source.sendError(Text.literal("Turn on Baritone in the VIBEHACK menu first (Right Ctrl)."));
+            source.sendError(Text.literal("Turn on Baritone in the VIBEHACK menu first (Right Shift)."));
             return 0;
         }
         String error = switch (bridge.execute(command)) {

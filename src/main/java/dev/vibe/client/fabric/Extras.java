@@ -75,6 +75,9 @@ final class Extras {
         mc.player.getInventory().selectedSlot = slot;
     }
 
+    /** Names shown by the Active modules HUD, longest first. Updated every tick by VibeClient. */
+    static java.util.List<String> active = java.util.List.of();
+
     static void draw(String id, DrawContext ctx, MinecraftClient mc, int color) {
         if (id.equals("hud.fpsgraph")) {
             int max = 30;
@@ -84,6 +87,9 @@ final class Extras {
                 int h = fps[(head + i) % fps.length] * 32 / max;
                 ctx.fill(1 + i * 2, 43 - h, 3 + i * 2, 43, color);
             }
+        } else if (id.equals("hud.arraylist")) {
+            int y = 11;
+            for (String s : active) { ctx.drawTextWithShadow(mc.textRenderer, s, 0, y, color); y += 10; }
         } else if (id.equals("pvp.preview") && mc.player != null) {
             EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
             ctx.fill(0, 10, 78, 30, 0x80000000);

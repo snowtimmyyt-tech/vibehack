@@ -31,7 +31,7 @@ public final class ModMenuScreen extends Screen {
     private final List<String> tabs = new ArrayList<>(List.of("All", "Favorites", "Recent"));
     private final Map<String, Float> anim = new HashMap<>();
     private final List<Hit> hits = new ArrayList<>();
-    String tab = "All", search = "";
+    String tab = "All", search = "", metCat = "All";
     Module selected;
     private Module bindTarget;
     private boolean swallowChar, profilesPage;
@@ -80,7 +80,8 @@ public final class ModMenuScreen extends Screen {
                         case "All" -> true;
                         case "Favorites" -> c.favorite;
                         case "Recent" -> c.lastUsed > 0;
-                        default -> m.category().label.equals(tab);
+                        default -> m.category().label.equals(tab)
+                                && (!tab.equals("Meteor") || metCat.equals("All") || metCat.equals(MeteorBridge.categoryOf(m.id())));
                     };
             if (match) out.add(m);
         }
@@ -131,19 +132,20 @@ public final class ModMenuScreen extends Screen {
         wordmark(ctx, x + 27, y + 9, now, accent, hot);
         ctx.drawText(textRenderer, "v" + VERSION, x + 27, y + 20, 0xFF9A8CB8, false);
 
+        int pitch = Math.min(17, 186 / tabs.size()), th = pitch - 1;
         for (int i = 0; i < tabs.size(); i++) {
             String t = tabs.get(i);
-            int ty = y + 33 + i * 17;
+            int ty = y + 33 + i * pitch;
             boolean on = search.isEmpty() && selected == null && !profilesPage && t.equals(tab);
             if (on) {
-                float target = i * 17;
+                float target = i * pitch;
                 tabY = tabY < 0 || !animations() ? target : tabY + (target - tabY) * 0.3f;
                 int hy = y + 33 + Math.round(tabY);
-                round(ctx, x + 7, hy, SIDE - 12, 16, 4, withAlpha(accent, 0x55));
-                round(ctx, x + 7, hy + 3, 3, 11, 1, hot);
-            } else if (inside(mx, my, x + 7, ty, SIDE - 12, 16)) round(ctx, x + 7, ty, SIDE - 12, 16, 4, 0x16FFFFFF);
-            ctx.drawTextWithShadow(textRenderer, t, x + 15, ty + 4, on ? 0xFFFFFFFF : 0xFFAFA0C4);
-            hits.add(new Hit("tab:" + t, x + 7, ty, SIDE - 12, 16, () -> {
+                round(ctx, x + 7, hy, SIDE - 12, th, 4, withAlpha(accent, 0x55));
+                round(ctx, x + 7, hy + 2, 3, th - 4, 1, hot);
+            } else if (inside(mx, my, x + 7, ty, SIDE - 12, th)) round(ctx, x + 7, ty, SIDE - 12, th, 4, 0x16FFFFFF);
+            ctx.drawTextWithShadow(textRenderer, t, x + 15, ty + (th - 8) / 2 + 1, on ? 0xFFFFFFFF : 0xFFAFA0C4);
+            hits.add(new Hit("tab:" + t, x + 7, ty, SIDE - 12, th, () -> {
                 tab = t; search = ""; selected = null; scroll = 0; bindTarget = null; notice = "";
                 profilesPage = false; renaming = null; confirmDelete = null; input = "";
             }));
@@ -321,16 +323,26 @@ public final class ModMenuScreen extends Screen {
             case "chat.counter" -> Items.WRITABLE_BOOK;
             case "custom.theme" -> Items.MAGENTA_DYE;
             case "baritone.main" -> Items.LEATHER_BOOTS;
-            default -> Items.NETHER_STAR;
+            case "hud.arraylist" -> Items.WRITTEN_BOOK;
+            default -> m.id().startsWith("meteor.") ? MeteorBridge.icon(m.id()) : Items.NETHER_STAR;
         };
     }
 
     private void renderList(DrawContext ctx, int mx, int my, int px, int y, int pw, int accent, int hot) {
-        int sw = pw - 140;
-        button(ctx, "profile", textRenderer.trimToWidth(config.profile(), 60), px + sw + 4, y + 8, 66, () -> {
+        int sw0 = pw - 140, sw = sw0;
+        boolean met = tab.equals("Meteor") && search.isEmpty();
+        if (met) {
+            sw = sw0 - 78;
+            List<String> cats = MeteorBridge.categories();
+            button(ctx, "metcat", textRenderer.trimToWidth(metCat, 62), px + sw0 - 74, y + 8, 70, () -> {
+                metCat = cats.get((Math.max(0, cats.indexOf(metCat)) + 1) % cats.size());
+                scroll = 0;
+            });
+        }
+        button(ctx, "profile", textRenderer.trimToWidth(config.profile(), 60), px + sw0 + 4, y + 8, 66, () -> {
             profilesPage = true; notice = ""; input = ""; scroll = 0;
         });
-        button(ctx, "studio", "HUD Studio", px + sw + 74, y + 8, 66, () -> client.setScreen(new HudStudioScreen(modules, config)));
+        button(ctx, "studio", "HUD Studio", px + sw0 + 74, y + 8, 66, () -> client.setScreen(new HudStudioScreen(modules, config)));
         round(ctx, px, y + 7, sw, 19, 6, 0x1CFFFFFF);
         ring(ctx, px, y + 7, sw, 19, 6, search.isEmpty() ? 0x38FFFFFF : withAlpha(accent, 0xC0));
         ctx.drawTextWithShadow(textRenderer, search.isEmpty() ? "Search..." : search + "_", px + 9, y + 13,
@@ -341,7 +353,7 @@ public final class ModMenuScreen extends Screen {
         int rows = (list.size() + cols - 1) / cols;
         scroll = Math.max(0, Math.min(scroll, rows - 2));
         if (list.isEmpty())
-            ctx.drawTextWithShadow(textRenderer, tab.equals("Favorites") && search.isEmpty() ? "Star a module to see it here" : "No modules here yet", px + 9, top + 12, 0xFF6F617F);
+            ctx.drawTextWithShadow(textRenderer, tab.equals("Favorites") && search.isEmpty() ? "Star a module to see it here" : tab.equals("Meteor") && !MeteorBridge.installed() ? "Meteor Client is not installed (or has not started yet)" : "No modules here yet", px + 9, top + 12, 0xFF6F617F);
         for (int i = scroll * cols; i < Math.min(list.size(), (scroll + 2) * cols); i++) {
             Module m = list.get(i);
             FeatureConfig c = config.get(m);
@@ -413,6 +425,11 @@ public final class ModMenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, m.holdKey() ? "Hold key" : "Toggle key", lx, ry + 4, 0xFFC4B5D9);
         button(ctx, "bind", bindTarget == m ? "Press a key..." : keyName(c.key), lx + 92, ry, 110, () -> { bindTarget = m; notice = "Esc cancels, Delete clears"; });
         ry += 23;
+        if (m.id().startsWith("meteor.")) {
+            ctx.drawTextWithShadow(textRenderer, "Module settings", lx, ry + 4, 0xFFC4B5D9);
+            button(ctx, "meteorsettings", "Open Meteor settings", lx + 92, ry, 130, () -> MeteorBridge.openSettings(client, m.id()));
+            ry += 23;
+        }
 
         if (m.text() != null || m.id().startsWith("visual.crosshair")) {
             ctx.drawTextWithShadow(textRenderer, "Color", lx, ry + 3, 0xFFC4B5D9);
@@ -562,7 +579,7 @@ public final class ModMenuScreen extends Screen {
             swallowChar = true;
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) { bindTarget = null; notice = ""; return true; }
             if (keyCode == GLFW.GLFW_KEY_DELETE) { config.get(bindTarget).key = -1; bindTarget = null; notice = ""; return true; }
-            if (keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL) { notice = "Right Ctrl opens this menu"; return true; }
+            if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) { notice = "Right Shift opens this menu"; return true; }
             for (Module other : modules.all())
                 if (other != bindTarget && config.get(other).key == keyCode) { notice = "Already used by " + other.name(); return true; }
             config.get(bindTarget).key = keyCode;
@@ -582,7 +599,7 @@ public final class ModMenuScreen extends Screen {
             }
         }
         if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
-        if (keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL) { close(); return true; }
+        if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) { close(); return true; }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 

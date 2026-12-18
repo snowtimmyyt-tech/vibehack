@@ -12,7 +12,7 @@ public record Module(String id, Category category, String name, String descripti
                      double defaultX, double defaultY, boolean defaultOn, int defaultKey, boolean holdKey,
                      List<Option> options, Function<MinecraftClient, String> text) implements Feature {
     public enum Category {
-        PVP("PvP"), VISUAL("Visual"), HUD("HUD"), COSMETIC("Cosmetics"), MULTIPLAYER("Multiplayer"), CHAT("Chat"), CUSTOM("Customization"), BARITONE("Baritone");
+        PVP("PvP"), VISUAL("Visual"), HUD("HUD"), COSMETIC("Cosmetics"), MULTIPLAYER("Multiplayer"), CHAT("Chat"), CUSTOM("Customization"), BARITONE("Baritone"), METEOR("Meteor");
         public final String label;
         Category(String label) { this.label = label; }
     }
