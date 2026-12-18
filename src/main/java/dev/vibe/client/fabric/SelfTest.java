@@ -151,6 +151,20 @@ final class SelfTest {
             System.out.println("[SELFTEST] DIAG\n" + r);
             check(r.contains("VIBEHACK:") && r.contains("Minecraft:") && r.contains("Meteor bridge:") && r.contains("Mods:"), "diagnostics report is built");
         });
+        steps.add(() -> {
+            var rows = MeteorBridge.rows("meteor.fullbright");
+            System.out.println("[SELFTEST] meteor fullbright settings in the menu: " + rows.size());
+            check(!rows.isEmpty(), "Meteor module settings can be edited in the VIBEHACK menu");
+            int changed = 0;
+            for (int i = 0; i < rows.size(); i++) {
+                String before = rows.get(i).value();
+                rows.get(i).up().run();
+                var after = MeteorBridge.rows("meteor.fullbright");
+                if (i < after.size() && !after.get(i).value().equals(before)) changed++;
+                MeteorBridge.rows("meteor.fullbright").get(i).down().run();
+            }
+            check(changed > 0, "pressing > on a Meteor setting changes it (" + changed + " of " + rows.size() + ")");
+        });
         // The VIBEHACK menu must really drive Meteor, and Right Shift must belong to VIBEHACK.
         steps.add(() -> {
             long n = vc.modules.all().stream().filter(m -> m.id().startsWith("meteor.")).count();

@@ -413,10 +413,12 @@ public final class ModMenuScreen extends Screen {
         }
     }
 
+    private int metPage;
+
     private void renderSettings(DrawContext ctx, int px, int y, int pw, int accent, Module m) {
         FeatureConfig c = config.get(m);
         round(ctx, px, y + 30, pw, H - 61, 6, 0x0EFFFFFF);
-        button(ctx, "back", "< Back", px, y + 8, 50, () -> { selected = null; bindTarget = null; notice = ""; });
+        button(ctx, "back", "< Back", px, y + 8, 50, () -> { selected = null; metPage = 0; bindTarget = null; notice = ""; });
         ctx.drawItem(new ItemStack(icon(m)), px + 57, y + 8);
         ctx.drawTextWithShadow(textRenderer, m.name(), px + 78, y + 12, 0xFFFFFFFF);
         ctx.drawText(textRenderer, textRenderer.trimToWidth(m.description(), pw - 16), px + 8, y + 37, 0xFF9A8FB0, false);
@@ -427,8 +429,26 @@ public final class ModMenuScreen extends Screen {
         ry += 23;
         if (m.id().startsWith("meteor.")) {
             ctx.drawTextWithShadow(textRenderer, "Module settings", lx, ry + 4, 0xFFC4B5D9);
-            button(ctx, "meteorsettings", "Open Meteor settings", lx + 92, ry, 130, () -> MeteorBridge.openSettings(client, m.id()));
+            button(ctx, "meteorsettings", "All Meteor settings", lx + 92, ry, 130, () -> MeteorBridge.openSettings(client, m.id()));
             ry += 23;
+            var rows = MeteorBridge.rows(m.id());
+            int per = Math.max(1, (y + H - 34 - ry) / 20);
+            int pages = Math.max(1, (rows.size() + per - 1) / per);
+            metPage = Math.max(0, Math.min(metPage, pages - 1));
+            for (int i = metPage * per; i < Math.min(rows.size(), (metPage + 1) * per); i++) {
+                var r = rows.get(i);
+                ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(r.title(), 88), lx, ry + 4, 0xFFC4B5D9);
+                button(ctx, "ms" + i + "-", "<", lx + 92, ry, 20, r.down());
+                ctx.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(r.value(), 66), lx + 147, ry + 4, 0xFFFFFFFF);
+                button(ctx, "ms" + i + "+", ">", lx + 182, ry, 20, r.up());
+                ry += 20;
+            }
+            if (pages > 1) {
+                int pg = metPage;
+                button(ctx, "mspage-", "<", px + pw - 74, y + H - 24, 20, () -> metPage = Math.max(0, pg - 1));
+                ctx.drawCenteredTextWithShadow(textRenderer, (pg + 1) + "/" + pages, px + pw - 37, y + H - 20, 0xFFFFFFFF);
+                button(ctx, "mspage+", ">", px + pw - 22, y + H - 24, 20, () -> metPage = Math.min(pages - 1, pg + 1));
+            }
         }
 
         if (m.text() != null || m.id().startsWith("visual.crosshair")) {

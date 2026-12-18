@@ -130,6 +130,64 @@ final class MeteorBridge {
         }
     }
 
+    /** One editable setting of a Meteor module, ready to draw: label, current value text, and what the < and > buttons do. */
+    record Row(String title, String value, Runnable down, Runnable up) {}
+
+    /** Meteor module settings the VIBEHACK menu can edit itself (on/off, numbers, choices). Others stay in Meteor's own screen. */
+    static List<Row> rows(String id) {
+        List<Row> out = new ArrayList<>();
+        Object m = METEOR.get(id);
+        if (m == null) return out;
+        try {
+            Class<?> settingClass = Class.forName(PKG + "settings.Setting");
+            java.lang.reflect.Method set = settingClass.getMethod("set", Object.class);
+            java.lang.reflect.Method get = settingClass.getMethod("get");
+            java.lang.reflect.Method visible = settingClass.getMethod("isVisible");
+            Object settings = field(m, "settings");
+            for (Object group : (List<?>) field(settings, "groups")) {
+                for (Object st : (Iterable<?>) group) {
+                    if (!(boolean) visible.invoke(st)) continue;
+                    Object v = get.invoke(st);
+                    String title = String.valueOf(field(st, "title"));
+                    if (v instanceof Boolean b) {
+                        Runnable flip = () -> put(set, st, !(Boolean) value(get, st));
+                        out.add(new Row(title, b ? "On" : "Off", flip, flip));
+                    } else if (v instanceof Integer i) {
+                        int lo = (int) field(st, "min"), hi = (int) field(st, "max");
+                        int sMin = (int) field(st, "sliderMin"), sMax = (int) field(st, "sliderMax");
+                        int step = Math.max(1, (sMax - sMin) / 20);
+                        out.add(new Row(title, String.valueOf(i),
+                                () -> put(set, st, Math.max(lo, (Integer) value(get, st) - step)),
+                                () -> put(set, st, Math.min(hi, (Integer) value(get, st) + step))));
+                    } else if (v instanceof Double d) {
+                        double lo = (double) field(st, "min"), hi = (double) field(st, "max");
+                        double sMin = (double) field(st, "sliderMin"), sMax = (double) field(st, "sliderMax");
+                        double step = Math.max(0.01, Math.round((sMax - sMin) / 20 * 100) / 100.0);
+                        out.add(new Row(title, String.format(Locale.ROOT, "%.2f", d),
+                                () -> put(set, st, Math.max(lo, (Double) value(get, st) - step)),
+                                () -> put(set, st, Math.min(hi, (Double) value(get, st) + step))));
+                    } else if (v instanceof Enum<?> e) {
+                        Object[] all = e.getDeclaringClass().getEnumConstants();
+                        out.add(new Row(title, String.valueOf(e),
+                                () -> put(set, st, all[(((Enum<?>) value(get, st)).ordinal() + all.length - 1) % all.length]),
+                                () -> put(set, st, all[(((Enum<?>) value(get, st)).ordinal() + 1) % all.length])));
+                    }
+                }
+            }
+        } catch (Throwable e) {
+            if (!logged) { logged = true; LOG.error("Could not read Meteor settings for " + id, e); }
+        }
+        return out;
+    }
+
+    private static Object value(java.lang.reflect.Method get, Object setting) {
+        try { return get.invoke(setting); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    private static void put(java.lang.reflect.Method set, Object setting, Object value) {
+        try { set.invoke(setting, value); } catch (ReflectiveOperationException e) { LOG.warn("Could not change a Meteor setting", e); }
+    }
+
     static void openSettings(MinecraftClient mc, String id) {
         Object m = METEOR.get(id);
         if (m == null) return;
