@@ -177,8 +177,23 @@ final class SelfTest {
             shot(mc, "06-hack-loading");
             check(HackerFx.loadingScreens().size() >= 2, "hacker loading overlay covers " + HackerFx.loadingScreens().size() + " loading screens");
             check(HackerFx.overlaysDrawn > 0, "hacker loading overlay was drawn");
+            System.out.println("[SELFTEST] hacker overlay frames per screen: " + HackerFx.DRAWN);
             mc.setScreen(null);
         });
+        steps.add(() -> {
+            var studio = new HudStudioScreen(vc.modules, vc.config);
+            mc.setScreen(studio);
+            var m = vc.modules.all().stream().filter(x -> x.id().equals("hud.arraylist")).findFirst().orElseThrow();
+            studio.selected = m;
+            double x0 = vc.config.get(m).x;
+            studio.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, GLFW.GLFW_MOD_SHIFT);
+            double x1 = vc.config.get(m).x;
+            studio.keyPressed(GLFW.GLFW_KEY_LEFT, 0, GLFW.GLFW_MOD_SHIFT);
+            check(x1 > x0, "HUD Studio arrow keys nudge the selected element (" + x0 + " -> " + x1 + ")");
+            check(Math.abs(vc.config.get(m).x - x0) < 0.02, "HUD Studio nudge left undoes the nudge right");
+        });
+        for (int i = 0; i < 8; i++) steps.add(() -> {});
+        steps.add(() -> { shot(mc, "07-hud-studio-purple"); mc.setScreen(null); });
         // The VIBEHACK menu must really drive Meteor, and Right Shift must belong to VIBEHACK.
         steps.add(() -> {
             long n = vc.modules.all().stream().filter(m -> m.id().startsWith("meteor.")).count();

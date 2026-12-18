@@ -24,6 +24,8 @@ final class HackerFx {
     private static final String GLYPHS = "01ABCDEF<>/\\#$%&=+*";
     private static final List<Class<?>> LOADING = new ArrayList<>();
     static int overlaysDrawn;
+    /** How many frames the overlay was drawn over each kind of loading screen (for the self-test). */
+    static final java.util.Map<String, Integer> DRAWN = new java.util.TreeMap<>();
 
     private HackerFx() {}
 
@@ -50,7 +52,7 @@ final class HackerFx {
                 client.execute(() -> { if (client.currentScreen == screen) client.setScreen(new HackerTitleScreen()); });
             } else if (LOADING.contains(screen.getClass())) {
                 long start = Util.getMeasuringTimeMs();
-                ScreenEvents.afterRender(screen).register((s, ctx, mx, my, d) -> { loading(ctx, s.width, s.height, Util.getMeasuringTimeMs() - start); overlaysDrawn++; });
+                ScreenEvents.afterRender(screen).register((s, ctx, mx, my, d) -> { loading(ctx, s.width, s.height, Util.getMeasuringTimeMs() - start); overlaysDrawn++; DRAWN.merge(s.getClass().getSimpleName(), 1, Integer::sum); });
             }
         });
     }
