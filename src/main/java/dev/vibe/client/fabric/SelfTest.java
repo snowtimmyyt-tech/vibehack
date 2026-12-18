@@ -90,6 +90,75 @@ final class SelfTest {
     private FeatureConfig cfg(String id) { return vc.config.get(vc.find(id)); }
 
     private final double[] start = new double[3];
+    private int meteorOn, meteorSelfOff;
+    private final List<String> meteorFailed = new ArrayList<>();
+    /** Modules that would end the session (disconnect) or are meaningless to switch on in singleplayer. */
+    private static final java.util.Set<String> METEOR_SKIP = java.util.Set.of("auto-log", "auto-reconnect", "panic");
+
+    /**
+     * Switches every Meteor module on in a live world, waits, switches it off, and records what happened.
+     * Meteor is reached by reflection so VIBEHACK has no compile-time dependency on it.
+     * A module counts as passing if enabling and disabling it throws nothing; a hard crash fails the whole run.
+     */
+    private void meteor(MinecraftClient mc) {
+        List<Object> mods = new ArrayList<>();
+        steps.add(() -> {
+            try {
+                Class<?> reg = Class.forName("meteordevelopment.meteorclient.systems.modules.Modules");
+                Object modules = reg.getMethod("get").invoke(null);
+                for (Object m : (Iterable<?>) reg.getMethod("getAll").invoke(modules)) mods.add(m);
+            } catch (Throwable e) { e.printStackTrace(); }
+            check(mods.size() >= 100, "Meteor is loaded with its module list: " + mods.size() + " modules");
+            mc.player.getAbilities().flying = false;
+            mc.setScreen(null);
+        });
+        steps.add(() -> {
+            for (Object m : new ArrayList<>(mods)) {
+                String name = String.valueOf(field(m, "name"));
+                if (METEOR_SKIP.contains(name)) { System.out.println("[SELFTEST] METEOR skip " + name); mods.remove(m); }
+            }
+        });
+        // One step per module; the runner already waits between steps, which is the time each module runs.
+        for (int i = 0; i < 230; i++) {
+            final int idx = i;
+            steps.add(() -> {
+                if (idx >= mods.size()) return;
+                Object m = mods.get(idx);
+                String name = String.valueOf(field(m, "name"));
+                try {
+                    if (call(m, "isActive")) call(m, "toggle");
+                    call(m, "toggle");
+                    boolean on = call(m, "isActive");
+                    if (on) meteorOn++; else meteorSelfOff++;
+                    System.out.println("[SELFTEST] METEOR " + name + " enabled=" + on);
+                    if (call(m, "isActive")) call(m, "toggle");
+                } catch (Throwable e) {
+                    Throwable c = e.getCause() != null ? e.getCause() : e;
+                    meteorFailed.add(name + ": " + c);
+                    System.out.println("[SELFTEST] METEOR " + name + " THREW " + c);
+                    try { if (call(m, "isActive")) call(m, "toggle"); } catch (Throwable ignored) {}
+                }
+            });
+        }
+        steps.add(() -> {
+            System.out.println("[SELFTEST] METEOR summary: tested=" + (meteorOn + meteorSelfOff + meteorFailed.size()) + " stayedOn=" + meteorOn
+                    + " switchedThemselvesOff=" + meteorSelfOff + " threw=" + meteorFailed.size());
+            for (String f : meteorFailed) System.out.println("[SELFTEST] METEOR failure: " + f);
+            check(meteorFailed.isEmpty(), "no Meteor module threw when switched on and off (" + meteorFailed.size() + " did)");
+        });
+    }
+
+    private static Object field(Object o, String name) {
+        try { var f = o.getClass().getField(name); return f.get(o); } catch (ReflectiveOperationException e) { return "?"; }
+    }
+
+    private static boolean call(Object o, String method) throws Throwable {
+        try {
+            Object r = o.getClass().getMethod(method).invoke(o);
+            return r instanceof Boolean b && b;
+        } catch (java.lang.reflect.InvocationTargetException e) { throw e.getCause(); }
+    }
+
 
     /** Real Baritone must be installed (CI downloads it): the player has to actually walk to the goal. */
     private void baritone(MinecraftClient mc) {
@@ -255,6 +324,7 @@ final class SelfTest {
             cfg("visual.crosshairstudio").enabled = false;
         });
         if (Boolean.getBoolean("vibehack.baritonetest")) baritone(mc);
+        if (Boolean.getBoolean("vibehack.meteortest")) meteor(mc);
         steps.add(() -> {
             for (Module m : vc.modules.all()) if (m.text() != null) vc.config.get(m).enabled = false;
             menu = new ModMenuScreen(vc.modules, vc.config);

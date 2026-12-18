@@ -62,7 +62,7 @@ jobs:
           curl -fsSLo run/mods/baritone-api-fabric-1.11.2.jar https://github.com/cabaletta/baritone/releases/download/v1.11.2/baritone-api-fabric-1.11.2.jar
           echo "4e9280be5ad5d1901026c4cca7cbdb76ccfedaea093f4d81625dbc36612cbc5c  run/mods/baritone-api-fabric-1.11.2.jar" | sha256sum -c
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:2\nguiScale:2\ntutorialStep:none\n' > run/options.txt
-          xvfb-run -a -s '-screen 0 1280x720x24' sh ./gradlew runClient -Pselftest -Pbaritonetest --no-daemon
+          xvfb-run -a -s '-screen 0 1280x720x24' sh ./gradlew runClient -Pselftest -Pbaritonetest -Pmeteortest --no-daemon
       - name: Print screenshots
         if: matrix.mc == '1.21.1' && !cancelled()
         run: |
