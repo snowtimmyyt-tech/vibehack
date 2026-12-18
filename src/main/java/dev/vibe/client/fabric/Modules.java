@@ -131,7 +131,7 @@ final class Modules {
         }
         hud(r, "hud.fpsgraph", Category.HUD, "FPS graph", "A live graph of your FPS", 0.4, 0.02, false, mc -> "FPS graph");
         hud(r, "pvp.preview", Category.PVP, "Armor preview", "Shows the armor you are wearing", 0.4, 0.2, false, mc -> "Armor");
-        hud(r, "hud.arraylist", Category.HUD, "Active modules", "Lists every module that is switched on", 0.84, 0.12, true, mc ->
+        hud(r, "hud.arraylist", Category.HUD, "Active modules", "Lists every module that is switched on", 0.19, 0.02, true, mc ->
                 "ACTIVE (" + Extras.active.size() + ")");
         hud(r, "hud.blocks", Category.HUD, "Block history", "The last few blocks you looked at", 0.3, 0.75, false, mc ->
                 Extras.blocks.isEmpty() ? "No blocks yet" : String.join("  |  ", Extras.blocks));
