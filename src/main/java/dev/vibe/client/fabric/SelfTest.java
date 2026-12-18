@@ -165,6 +165,20 @@ final class SelfTest {
             }
             check(changed > 0, "pressing > on a Meteor setting changes it (" + changed + " of " + rows.size() + ")");
         });
+        steps.add(() -> mc.setScreen(new HackerTitleScreen()));
+        for (int i = 0; i < 10; i++) steps.add(() -> {});
+        steps.add(() -> {
+            shot(mc, "05-hack-title");
+            check(mc.currentScreen instanceof HackerTitleScreen ts && ts.children().size() == 4, "hacker title screen shows its four buttons");
+            mc.setScreen(new net.minecraft.client.gui.screen.ProgressScreen(true));
+        });
+        for (int i = 0; i < 30; i++) steps.add(() -> {});
+        steps.add(() -> {
+            shot(mc, "06-hack-loading");
+            check(HackerFx.loadingScreens().size() >= 2, "hacker loading overlay covers " + HackerFx.loadingScreens().size() + " loading screens");
+            check(HackerFx.overlaysDrawn > 0, "hacker loading overlay was drawn");
+            mc.setScreen(null);
+        });
         // The VIBEHACK menu must really drive Meteor, and Right Shift must belong to VIBEHACK.
         steps.add(() -> {
             long n = vc.modules.all().stream().filter(m -> m.id().startsWith("meteor.")).count();

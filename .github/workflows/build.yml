@@ -75,7 +75,7 @@ jobs:
         run: |
           sudo apt-get install -y imagemagick >/dev/null
           ls -la run/screenshots || true
-          for n in 02-menu-all 02b-hud-studio 03-hud-active 04-meteor-tab; do
+          for n in 02-menu-all 03-hud-active 04-meteor-tab 05-hack-title 06-hack-loading; do
             f=run/screenshots/$n.png
             if [ ! -f "$f" ]; then echo "MISSING $f"; continue; fi
             if convert "$f" -resize 800x -quality 60 /tmp/$n.jpg; then

@@ -47,6 +47,7 @@ public final class VibeClient implements ClientModInitializer {
         BaritoneModule.install(this);
         MeteorBridge.install(this);
         Diagnostics.install(this);
+        HackerFx.install();
         ClientTickEvents.END_CLIENT_TICK.register(effects::tick);
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
