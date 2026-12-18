@@ -85,6 +85,8 @@ Only items verified by a CI run are ticked. Everything else is open.
 - [x] GitHub Release v0.1.0 with VIBEHACK-Setup.exe (built, tested and install-checked by CI)
 - [x] Baritone self-test made robust against the random test world (it failed once when the goal was unreachable)
 
+- [x] Hacker title screen (falling code, glitching wordmark, black buttons with purple text) and a purple "breach sequence" terminal over world/server loading screens; CI renders both (cosmetic only, no real progress bar)
+
 ### Open
 - [x] Active-modules HUD new position checked in a screenshot
 - [x] `foundation-3.0` is the default branch (old VIBECLIENT copy kept on `main`)
