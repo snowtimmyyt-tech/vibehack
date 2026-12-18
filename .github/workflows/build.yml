@@ -1,6 +1,18 @@
 name: VIBEHACK build, test and installer
 on: [push, workflow_dispatch]
 jobs:
+  meteor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: sh third_party/meteor/build.sh "$RUNNER_TEMP/meteor-build"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meteor-jar
+          path: ${{ runner.temp }}/meteor-build/meteor/build/libs/meteor-client-0.5.8.jar
   launcher:
     runs-on: windows-latest
     steps:
@@ -19,6 +31,7 @@ jobs:
           name: launcher
           path: launcher/src-tauri/target/release/vibehack-launcher.exe
   mod:
+    needs: meteor
     strategy:
       fail-fast: false
       matrix:
@@ -38,11 +51,14 @@ jobs:
           jar=$(find ~/.gradle/caches -name 'gson-2.10*.jar' ! -name '*sources*' | head -1)
           test -n "$jar"
           sh test.sh "$jar"
+      - uses: actions/download-artifact@v4
+        with: { name: meteor-jar, path: meteor-jar }
       - name: Test every module in Minecraft ${{ matrix.mc }}
         env:
           LIBGL_ALWAYS_SOFTWARE: 'true'
         run: |
           mkdir -p run run/mods
+          cp meteor-jar/meteor-client-0.5.8.jar run/mods/meteor-client.jar
           curl -fsSLo run/mods/baritone-api-fabric-1.11.2.jar https://github.com/cabaletta/baritone/releases/download/v1.11.2/baritone-api-fabric-1.11.2.jar
           echo "4e9280be5ad5d1901026c4cca7cbdb76ccfedaea093f4d81625dbc36612cbc5c  run/mods/baritone-api-fabric-1.11.2.jar" | sha256sum -c
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:2\nguiScale:2\ntutorialStep:none\n' > run/options.txt
@@ -58,6 +74,9 @@ jobs:
         run: |
           mkdir out
           cp build/libs/vibehack-*.jar out/
+          cp meteor-jar/meteor-client-0.5.8.jar out/meteor-client.jar
+          curl -fsSLo out/baritone-api-fabric-1.11.2.jar https://github.com/cabaletta/baritone/releases/download/v1.11.2/baritone-api-fabric-1.11.2.jar
+          echo "4e9280be5ad5d1901026c4cca7cbdb76ccfedaea093f4d81625dbc36612cbc5c  out/baritone-api-fabric-1.11.2.jar" | sha256sum -c
           v=$(grep '^fabric_version=' gradle.properties | cut -d= -f2)
           curl -fsSLo out/fabric-api.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$v/fabric-api-$v.jar"
           curl -fsSLo out/profile.json "https://meta.fabricmc.net/v2/versions/loader/${{ matrix.mc }}/0.17.3/profile/json"
@@ -82,6 +101,8 @@ jobs:
             cp dl/mod-$v/*.jar "installer/payload/mods-$v/"
             cp "dl/mod-$v/profile.json" "installer/payload/fabric-loader-0.17.3-$v.json"
           done
+          cp LICENSE THIRD_PARTY_NOTICES.md installer/payload/
+          cp third_party/baritone/LICENSE installer/payload/BARITONE-LICENSE
           cd installer && makensis installer.nsi
       - uses: actions/upload-artifact@v4
         with:
@@ -111,7 +132,7 @@ jobs:
             $pr = $j.profiles.$key
             if ($pr.lastVersionId -ne "fabric-loader-0.17.3-$v") { throw "profile for $v not added" }
             if ($pr.gameDir -ne $dir) { throw "wrong game folder for $v" }
-            foreach ($f in "$dir\mods\vibehack-*.jar", "$dir\mods\fabric-api.jar", "$mc\versions\fabric-loader-0.17.3-$v\fabric-loader-0.17.3-$v.json") {
+            foreach ($f in "$dir\mods\vibehack-*.jar", "$dir\mods\fabric-api.jar", "$dir\mods\meteor-client.jar", "$dir\mods\baritone-api-fabric-1.11.2.jar", "$root\LICENSE", "$root\THIRD_PARTY_NOTICES.md", "$mc\versions\fabric-loader-0.17.3-$v\fabric-loader-0.17.3-$v.json") {
               if (-not (Test-Path $f)) { throw "missing $f" }
             }
           }

@@ -10,7 +10,7 @@ type R<T> = Result<T, String>;
 fn err(e: impl std::fmt::Display) -> String { e.to_string() }
 
 fn locked(name: &str) -> bool {
-    name == "fabric-api.jar" || name.starts_with("vibehack-")
+    name == "fabric-api.jar" || name == "meteor-client.jar" || name.starts_with("baritone-") || name.starts_with("vibehack-")
 }
 
 fn safe_name(name: &str) -> R<&str> {

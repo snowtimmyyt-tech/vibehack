@@ -562,7 +562,7 @@ public final class ModMenuScreen extends Screen {
             swallowChar = true;
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) { bindTarget = null; notice = ""; return true; }
             if (keyCode == GLFW.GLFW_KEY_DELETE) { config.get(bindTarget).key = -1; bindTarget = null; notice = ""; return true; }
-            if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) { notice = "Right Shift opens this menu"; return true; }
+            if (keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL) { notice = "Right Ctrl opens this menu"; return true; }
             for (Module other : modules.all())
                 if (other != bindTarget && config.get(other).key == keyCode) { notice = "Already used by " + other.name(); return true; }
             config.get(bindTarget).key = keyCode;
@@ -582,7 +582,7 @@ public final class ModMenuScreen extends Screen {
             }
         }
         if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
-        if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) { close(); return true; }
+        if (keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL) { close(); return true; }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 

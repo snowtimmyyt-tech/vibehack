@@ -106,3 +106,16 @@ input:focus { box-shadow: inset 0 0 0 2px var(--accent) }
 .switch.on i { transform: translateX(20px); background: #f0abfc; box-shadow: inset -3px -3px 0 #0003, 0 0 10px #f0abfc }
 .wide .status { min-height: 24px; padding-top: 0 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+/* Splash opening: purple code wall, then the big name */
+.splash .code { position: absolute; inset: 0; overflow: hidden; pointer-events: none; transition: opacity .9s;
+  -webkit-mask-image: linear-gradient(#0000, #000 18%, #000 82%, #0000); mask-image: linear-gradient(#0000, #000 18%, #000 82%, #0000) }
+.splash .code > div { animation: codeup 9s linear infinite }
+.splash .code p { margin: 0; white-space: nowrap; font-size: 12px; line-height: 17px; letter-spacing: 2px; color: #a855f7; text-shadow: 0 0 8px #a855f799 }
+.splash .code p:nth-child(3n) { color: #7c3aed } .splash .code p:nth-child(7n) { color: #e879f9 }
+@keyframes codeup { to { transform: translateY(-50%) } }
+.splash.reveal .code { opacity: .16 }
+.splash:not(.reveal) > :not(.code) { opacity: 0; visibility: hidden }
+.splash.reveal h1 { font-size: 64px }
+.splash.reveal h1 b { animation: bigletter .7s cubic-bezier(.2,1.5,.35,1) both }
+@keyframes bigletter { from { opacity: 0; transform: scale(2.4); filter: blur(10px) } }

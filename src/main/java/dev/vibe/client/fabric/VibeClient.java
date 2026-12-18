@@ -48,7 +48,7 @@ public final class VibeClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(effects::tick);
 
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "Open VIBEHACK mod menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "VIBEHACK"));
+                "Open VIBEHACK mod menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, "VIBEHACK"));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menu.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new ModMenuScreen(modules, config));
             if (mc.currentScreen instanceof ChatScreen) ChatState.unread = 0;

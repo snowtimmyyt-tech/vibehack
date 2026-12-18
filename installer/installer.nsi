@@ -29,6 +29,9 @@ Section
   found:
   SetOutPath "$INSTDIR"
   File "payload\vibehack-launcher.exe"
+  File "payload\LICENSE"
+  File "payload\THIRD_PARTY_NOTICES.md"
+  File "payload\BARITONE-LICENSE"
   CreateShortcut "$DESKTOP\VIBEHACK.lnk" "$INSTDIR\vibehack-launcher.exe"
   CreateShortcut "$SMPROGRAMS\VIBEHACK.lnk" "$INSTDIR\vibehack-launcher.exe"
   !insertmacro VERSION "1.21.1" "$INSTDIR"
@@ -49,6 +52,11 @@ SectionEnd
 Section "Uninstall"
   ; Leaves worlds, screenshots and settings in place.
   Delete "$INSTDIR\mods\vibehack-*.jar"
+  Delete "$INSTDIR\mods\meteor-client.jar"
+  Delete "$INSTDIR\mods\baritone-api-fabric-*.jar"
+  Delete "$INSTDIR\LICENSE"
+  Delete "$INSTDIR\THIRD_PARTY_NOTICES.md"
+  Delete "$INSTDIR\BARITONE-LICENSE"
   Delete "$INSTDIR\Uninstall.exe"
   Delete "$INSTDIR\vibehack-launcher.exe"
   Delete "$DESKTOP\VIBEHACK.lnk"

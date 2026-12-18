@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { invoke } from '@tauri-apps/api/core';
 import './style.css';
@@ -52,12 +52,20 @@ function Splash({ status, update, version, done }: { status: Status | null; upda
     [updateText(update), update.state === 'checking' ? null : update.state === 'ok'],
   ];
   const waiting = step < steps.length && steps[step][1] === null;
+  // Opening: a wall of meaningless purple code scrolls up, then the name appears.
+  const [reveal, setReveal] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setReveal(true), 2300); return () => clearTimeout(t); }, []);
+  const code = useMemo(() => {
+    const glyphs = '0123456789abcdef!#$%&*+-<>=?@[]{}/\\|~^アイウエオカキクケコ';
+    const line = () => Array.from({ length: 12 + Math.floor(Math.random() * 40) }, () => glyphs[Math.floor(Math.random() * glyphs.length)]).join(' ');
+    return Array.from({ length: 64 }, line);
+  }, []);
   useEffect(() => {
-    if (waiting) return;
+    if (waiting || !reveal) return;
     if (step < steps.length) { const t = setTimeout(() => setStep(step + 1), 420); return () => clearTimeout(t); }
     const t = setTimeout(() => setLeaving(true), 450);
     return () => clearTimeout(t);
-  }, [step, waiting, steps.length]);
+  }, [step, waiting, reveal, steps.length]);
   useEffect(() => {
     if (!leaving) return;
     const t = setTimeout(done, 500);
@@ -66,7 +74,8 @@ function Splash({ status, update, version, done }: { status: Status | null; upda
   // Never trap anyone on the splash, even if a check hangs.
   useEffect(() => { const t = setTimeout(() => setLeaving(true), 8000); return () => clearTimeout(t); }, []);
   return (
-    <div className={'splash' + (leaving ? ' leaving' : '')} onClick={() => setLeaving(true)}>
+    <div className={'splash' + (reveal ? ' reveal' : '') + (leaving ? ' leaving' : '')} onClick={() => setLeaving(true)}>
+      <div className="code" aria-hidden><div>{[...code, ...code].map((l, i) => <p key={i}>{l}</p>)}</div></div>
       <div className="cube"><i /><i /><i /><i /></div>
       <h1>{[...'VIBEHACK'].map((c, i) => <b key={i} className={i > 3 ? 'pink' : ''} style={{ animationDelay: `${i * 55}ms` }}>{c}</b>)}</h1>
       <div className="bar"><i style={{ transform: `scaleX(${step / steps.length})` }} /></div>
