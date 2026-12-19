@@ -64,7 +64,8 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: 'true'
         run: |
-          mkdir -p run run/mods
+          mkdir -p run run/mods run/schematics
+          cp schematics/*.schematic run/schematics/
           cp meteor-jar/meteor-client-0.5.8.jar run/mods/meteor-client.jar
           curl -fsSLo run/mods/baritone-api-fabric-1.11.2.jar https://github.com/cabaletta/baritone/releases/download/v1.11.2/baritone-api-fabric-1.11.2.jar
           echo "4e9280be5ad5d1901026c4cca7cbdb76ccfedaea093f4d81625dbc36612cbc5c  run/mods/baritone-api-fabric-1.11.2.jar" | sha256sum -c
@@ -113,6 +114,7 @@ jobs:
             cp dl/mod-$v/*.jar "installer/payload/mods-$v/"
             cp "dl/mod-$v/profile.json" "installer/payload/fabric-loader-0.17.3-$v.json"
           done
+          mkdir -p installer/payload/schematics && cp schematics/*.schematic installer/payload/schematics/
           cp LICENSE THIRD_PARTY_NOTICES.md installer/payload/
           cp third_party/baritone/LICENSE installer/payload/BARITONE-LICENSE
           cd installer && makensis installer.nsi
@@ -144,7 +146,7 @@ jobs:
             $pr = $j.profiles.$key
             if ($pr.lastVersionId -ne "fabric-loader-0.17.3-$v") { throw "profile for $v not added" }
             if ($pr.gameDir -ne $dir) { throw "wrong game folder for $v" }
-            foreach ($f in "$dir\mods\vibehack-*.jar", "$dir\mods\fabric-api.jar", "$dir\mods\meteor-client.jar", "$dir\mods\baritone-api-fabric-1.11.2.jar", "$root\LICENSE", "$root\THIRD_PARTY_NOTICES.md", "$mc\versions\fabric-loader-0.17.3-$v\fabric-loader-0.17.3-$v.json") {
+            foreach ($f in "$dir\mods\vibehack-*.jar", "$dir\mods\fabric-api.jar", "$dir\mods\meteor-client.jar", "$dir\mods\baritone-api-fabric-1.11.2.jar", "$root\LICENSE", "$root\THIRD_PARTY_NOTICES.md", "$root\schematics\skullgate-spire-citadel.schematic", "$mc\versions\fabric-loader-0.17.3-$v\fabric-loader-0.17.3-$v.json") {
               if (-not (Test-Path $f)) { throw "missing $f" }
             }
           }

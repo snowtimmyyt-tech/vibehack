@@ -303,6 +303,14 @@ final class SelfTest {
             check(d < 2.5, "baritone walked the player to the goal (distance left " + d + ")");
             BaritoneModule.bridge.execute("cancel");
         });
+        // The bundled schematic must load with Baritone's own build command (this is what /vh build and #build run).
+        steps.add(() -> {
+            var r = BaritoneModule.bridge.execute("build skullgate-spire-citadel " + (int) start[0] + " " + ((int) start[1] + 30) + " " + ((int) start[2] + 20));
+            System.out.println("[SELFTEST] baritone build result: " + r + " " + BaritoneModule.bridge.lastError());
+            check(r == dev.vibe.client.core.BaritoneBridge.Result.OK, "Baritone loads the Skullgate Spire Citadel schematic with build: " + r);
+            BaritoneModule.bridge.execute("cancel");
+        });
+        for (int i = 0; i < 5; i++) steps.add(() -> {});
     }
 
     private void build(MinecraftClient mc) {
