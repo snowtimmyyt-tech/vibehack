@@ -304,10 +304,19 @@ final class SelfTest {
             BaritoneModule.bridge.execute("cancel");
         });
         // The bundled schematic must load with Baritone's own build command (this is what /vh build and #build run).
+        // Baritone reports a load failure only in chat, so watch the chat as well as the command result.
+        final java.util.List<String> chat = new java.util.ArrayList<>();
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((m, overlay) -> chat.add(m.getString()));
         steps.add(() -> {
-            var r = BaritoneModule.bridge.execute("build skullgate-spire-citadel " + (int) start[0] + " " + ((int) start[1] + 30) + " " + ((int) start[2] + 20));
+            var r = BaritoneModule.bridge.execute("build skullgate-spire-citadel.schem " + (int) start[0] + " " + ((int) start[1] + 30) + " " + ((int) start[2] + 20));
             System.out.println("[SELFTEST] baritone build result: " + r + " " + BaritoneModule.bridge.lastError());
-            check(r == dev.vibe.client.core.BaritoneBridge.Result.OK, "Baritone loads the Skullgate Spire Citadel schematic with build: " + r);
+            check(r == dev.vibe.client.core.BaritoneBridge.Result.OK, "Baritone accepts build for the Skullgate Spire Citadel: " + r);
+        });
+        for (int i = 0; i < 40; i++) steps.add(() -> {});
+        steps.add(() -> {
+            boolean failed = chat.stream().anyMatch(t -> t.contains("Couldn't load") || t.contains("corrupt") || t.contains("does not exist") || t.contains("not found"));
+            System.out.println("[SELFTEST] baritone chat during build: " + chat);
+            check(!failed, "Baritone really loaded the Skullgate Spire Citadel schematic (no load error in chat)");
             BaritoneModule.bridge.execute("cancel");
         });
         for (int i = 0; i < 5; i++) steps.add(() -> {});

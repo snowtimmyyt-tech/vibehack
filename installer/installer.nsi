@@ -36,7 +36,7 @@ Section
   CreateShortcut "$SMPROGRAMS\VIBEHACK.lnk" "$INSTDIR\vibehack-launcher.exe"
   !insertmacro VERSION "1.21.1" "$INSTDIR"
   SetOutPath "$INSTDIR\schematics"
-  File "payload\schematics\*.schematic"
+  File "payload\schematics\*.schem"
   InitPluginsDir
   File "/oname=$PLUGINSDIR\add-profile.ps1" "add-profile.ps1"
   nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\add-profile.ps1" -McDir "$APPDATA\.minecraft" -Root "$INSTDIR"'
@@ -56,7 +56,7 @@ Section "Uninstall"
   Delete "$INSTDIR\mods\vibehack-*.jar"
   Delete "$INSTDIR\mods\meteor-client.jar"
   Delete "$INSTDIR\mods\baritone-api-fabric-*.jar"
-  Delete "$INSTDIR\schematics\skullgate-spire-citadel.schematic"
+  Delete "$INSTDIR\schematics\skullgate-spire-citadel.schem"
   Delete "$INSTDIR\LICENSE"
   Delete "$INSTDIR\THIRD_PARTY_NOTICES.md"
   Delete "$INSTDIR\BARITONE-LICENSE"
