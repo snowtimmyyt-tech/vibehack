@@ -18,18 +18,28 @@ import java.util.Locale;
  * The "hacking" look: the title screen is replaced by HackerTitleScreen, and while a world or server is loading a purple terminal
  * is drawn over the normal loading screen. It is cosmetic only and has no progress bar of its own.
  */
-final class HackerFx {
+public final class HackerFx {
     static final int PURPLE = 0xFFB026FF, DIM = 0xFF5B1A8C, BRIGHT = 0xFFE0AAFF, BG = 0xFF030008;
     private static final Logger LOG = LoggerFactory.getLogger("VIBEHACK");
     private static final String GLYPHS = "01ABCDEF<>/\\#$%&=+*";
     private static final List<Class<?>> LOADING = new ArrayList<>();
     static int overlaysDrawn;
+    /** Lets the self-test draw the menu background while it is inside a world. */
+    static boolean forceMenuBackground;
     /** How many frames the overlay was drawn over each kind of loading screen (for the self-test). */
     static final java.util.Map<String, Integer> DRAWN = new java.util.TreeMap<>();
 
     private HackerFx() {}
 
     static List<Class<?>> loadingScreens() { return LOADING; }
+
+    /** Called after any screen draws its background: menus outside a world get the rising purple code on black. */
+    public static void menuBackground(DrawContext ctx, net.minecraft.client.gui.screen.Screen screen) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (screen instanceof HackerTitleScreen || (mc.world != null && !forceMenuBackground)) return;
+        ctx.fill(0, 0, screen.width, screen.height, 0xE6030008);
+        rain(ctx, screen.width, screen.height, Util.getMeasuringTimeMs(), 90);
+    }
 
     static void install() {
         for (String n : new String[]{
@@ -57,7 +67,7 @@ final class HackerFx {
         });
     }
 
-    /** Falling purple glyph columns. */
+    /** Purple glyph columns rising up the screen. */
     static void rain(DrawContext ctx, int w, int h, long t, int alphaMax) {
         TextRenderer tr = MinecraftClient.getInstance().textRenderer;
         int len = 14;
@@ -67,8 +77,9 @@ final class HackerFx {
             int span = h + len * 10;
             int head = (int) ((t * speed / 1000 + (seed * 31 & 1023)) % span);
             for (int i = 0; i < len; i++) {
-                int y = head - i * 10;
-                if (y < -9 || y > h) continue;
+                int y0 = head - i * 10;
+                if (y0 < -9 || y0 > h) continue;
+                int y = h - 9 - y0; // the code rises: the bright head leads upwards
                 int a = alphaMax * (len - i) / len;
                 int r = (int) ((t / 120 + col * 31 + y * 7 + i) & 0x7fffffff);
                 char c = GLYPHS.charAt(r % GLYPHS.length());

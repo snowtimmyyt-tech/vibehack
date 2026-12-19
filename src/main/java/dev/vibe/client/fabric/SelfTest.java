@@ -194,6 +194,9 @@ final class SelfTest {
         });
         for (int i = 0; i < 8; i++) steps.add(() -> {});
         steps.add(() -> { shot(mc, "07-hud-studio-purple"); mc.setScreen(null); });
+        steps.add(() -> { HackerFx.forceMenuBackground = true; mc.setScreen(new net.minecraft.client.gui.screen.world.SelectWorldScreen(new HackerTitleScreen())); });
+        for (int i = 0; i < 12; i++) steps.add(() -> {});
+        steps.add(() -> { shot(mc, "08-menu-background"); HackerFx.forceMenuBackground = false; mc.setScreen(null); });
         // The VIBEHACK menu must really drive Meteor, and Right Shift must belong to VIBEHACK.
         steps.add(() -> {
             long n = vc.modules.all().stream().filter(m -> m.id().startsWith("meteor.")).count();

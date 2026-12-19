@@ -11,7 +11,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
-/** VIBEHACK's title screen: black, purple, falling code, glitching wordmark, black buttons with purple text. */
+/** VIBEHACK's title screen: black, purple, rising code, glitching wordmark, black buttons with purple text. */
 final class HackerTitleScreen extends Screen {
     private static final String[] TAGLINES = {
             "establishing uplink to minecraft...", "bypassing the launcher...", "hooking render pipeline...",
