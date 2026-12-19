@@ -93,7 +93,8 @@ Only items verified by a CI run are ticked. Everything else is open.
 - [ ] Meteor modules verified to really work (Fullbright, a combat module, Zoom overlap)
 - [ ] Meteor's Baritone commands vs VIBEHACK's
 - [x] Meteor module settings (on/off, numbers, choices) editable in the VIBEHACK menu, paged; other types via "All Meteor settings" (CI: Fullbright's one setting changes when pressed)
-- [ ] More HUD Studio polish
+- [x] HUD Studio: purple/black style, arrow-key nudging (Shift = 10 px), live x/y/size readout (CI-tested)
+- [x] Loading overlay confirmed on LevelLoadingScreen (80 frames), DownloadingTerrainScreen and ProgressScreen in CI; multiplayer ConnectScreen not exercised
 - [x] Diagnostics: `/vhreport` copies a report (versions, mods, Meteor/Baritone state, recent log warnings) to the clipboard and saves `vibehack/diagnostics.txt`; self-test builds it in CI
 - [ ] Splash checked inside the real Tauri app
 - [ ] Installer tried on a real Windows machine
