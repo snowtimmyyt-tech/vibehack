@@ -87,6 +87,8 @@ Only items verified by a CI run are ticked. Everything else is open.
 
 - [x] Hacker title screen (falling code, glitching wordmark, black buttons with purple text) and a purple "breach sequence" terminal over world/server loading screens; CI renders both (cosmetic only, no real progress bar)
 
+- [x] Skullgate Spire Citadel schematic bundled for Baritone `build` (converted from the legacy .schematic to Sponge .schem because Baritone could not load the legacy file; CI log shows "Successfully loaded schematic for building"; actually building it out is not tested)
+
 ### Open
 - [x] Active-modules HUD new position checked in a screenshot
 - [x] `foundation-3.0` is the default branch (old VIBECLIENT copy kept on `main`)

@@ -10,6 +10,7 @@ A purple-and-black Fabric client for Minecraft **1.21.1**, built on **VIBECLIENT
 - Glass-style, animated, searchable module menu. Open it with **Right Shift**.
 - All **171 Meteor modules** as cards in a Meteor tab, with a category filter. Toggles stay in sync both ways, and an "Open Meteor settings" button opens Meteor's own settings page.
 - **Baritone** tab and `/vh <command>` (for example `/vh goto 100 70 100`, `/vh cancel`).
+- **Baritone `#build`** comes with a ready schematic, the Skullgate Spire Citadel (109 x 126 x 109). Stand where you want the origin and run `#build skullgate-spire-citadel.schem` (or `/vh build skullgate-spire-citadel.schem`). The installer puts it in `.vibehack/schematics`.
 - Customizable HUD with HUD Studio, plus an Active-modules list.
 - Keybind manager, config profiles, favorites, recents, cosmetics.
 
